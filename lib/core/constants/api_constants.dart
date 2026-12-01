@@ -155,9 +155,11 @@ class ApiConstants {
   static const String appVersionEndpoint = '/app-config/version';
   static const String splashConfig = '/app-config/splash';
 
-  // Notifikasi Anggota
+  // Notifikasi Anggota & FCM Push Notification
   static const String memberNotifications = '/member/notifications';
   static const String memberNotificationReadAll = '/member/notifications/read-all';
   static String memberNotificationRead(int id) => '/member/notifications/$id/read';
   static String memberNotificationDelete(int id) => '/member/notifications/$id';
+  static const String memberFcmToken = '/member/fcm-token';
+  static const String memberFcmTokenDelete = '/member/fcm-token/remove';
 }

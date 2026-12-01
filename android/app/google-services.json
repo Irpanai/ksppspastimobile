@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "826202865176",
+    "project_id": "kspps-pasti",
+    "storage_bucket": "kspps-pasti.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:826202865176:android:79ca76f4e75724ab888d6d",
+        "android_client_info": {
+          "package_name": "com.ksppspasti.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYWAkuTEnjdz-RVRmSh7dS7_i_7SyB9rg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

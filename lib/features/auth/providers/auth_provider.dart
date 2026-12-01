@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../core/services/firebase_notification_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/network/api_client.dart';
 import '../models/user_model.dart';
@@ -52,6 +54,7 @@ class AuthProvider extends ChangeNotifier {
       final userProfile = await _authService.getProfile();
       _user = userProfile;
       _status = AuthStatus.authenticated;
+      unawaited(FirebaseNotificationService.instance.syncTokenToServer());
     } on ApiException catch (e) {
       if (e.statusCode == 401 || _user == null) {
         await StorageService.clearAll();
@@ -89,6 +92,7 @@ class AuthProvider extends ChangeNotifier {
       _status = AuthStatus.authenticated;
       // Simpan kredensial aman untuk fitur login biometrik
       await StorageService.saveBiometricCredentials(email: email.trim(), password: password);
+      unawaited(FirebaseNotificationService.instance.syncTokenToServer());
       notifyListeners();
       return true;
     } on ApiException catch (e) {
@@ -213,6 +217,7 @@ class AuthProvider extends ChangeNotifier {
   /// Aktifkan status authenticated setelah user mengonfirmasi pendaftaran
   void setAuthenticated() {
     _status = AuthStatus.authenticated;
+    unawaited(FirebaseNotificationService.instance.syncTokenToServer());
     notifyListeners();
   }
 
@@ -238,6 +243,7 @@ class AuthProvider extends ChangeNotifier {
 
   /// Logout and clear state
   Future<void> logout() async {
+    await FirebaseNotificationService.instance.removeTokenFromServer();
     try {
       await _authService.logout();
     } catch (_) {}

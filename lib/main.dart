@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'core/services/app_launch_service.dart';
+import 'core/services/firebase_notification_service.dart';
 import 'core/services/storage_service.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/auth/screens/login_screen.dart';
@@ -30,6 +31,13 @@ void main() async {
     unawaited(SplashService.syncSplashWithServer());
   }
 
+  final notificationProvider = NotificationProvider()..fetchNotifications();
+  await FirebaseNotificationService.instance.init(
+    onForegroundNotification: () {
+      notificationProvider.fetchNotifications(refresh: true);
+    },
+  );
+
   runApp(
     MultiProvider(
       providers: [
@@ -42,7 +50,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ProfileProvider()),
         ChangeNotifierProvider(create: (_) => PaymentProvider()),
         ChangeNotifierProvider(create: (_) => PromoProvider()..fetchPromos()),
-        ChangeNotifierProvider(create: (_) => NotificationProvider()..fetchNotifications()),
+        ChangeNotifierProvider.value(value: notificationProvider),
       ],
       child: DigitalCoopApp(skipSplash: skipSplash),
     ),
@@ -72,6 +80,7 @@ class DigitalCoopApp extends StatelessWidget {
     const Color darkGreen = Color(0xFF1B5E20);    // Deep Forest Green (from "PASTI")
 
     return MaterialApp(
+      navigatorKey: FirebaseNotificationService.navigatorKey,
       title: 'Si Hijau by INTIRA',
       debugShowCheckedModeBanner: false,
       scrollBehavior: const MaterialScrollBehavior().copyWith(
