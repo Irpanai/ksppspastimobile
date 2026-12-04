@@ -5,7 +5,6 @@ import '../../savings/screens/simpanan_screen.dart';
 import '../../sijaka/screens/sijaka_portfolio_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../gadai/screens/gadai_screen.dart';
-import '../../../shared/widgets/app_dialog.dart';
 
 class MainNavScreen extends StatefulWidget {
   const MainNavScreen({super.key});
@@ -123,11 +122,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
               GestureDetector(
                 onTap: () {
                   if (!MemberActivationGuard.checkAndRequireActivation(context)) return;
-                  AppDialog.showComingSoon(
-                    context,
-                    title: 'Segera Hadir',
-                    featureName: 'Layanan Rahn (Gadai Syariah)',
-                  );
+                  setState(() => _currentIndex = 4);
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),

@@ -4,6 +4,7 @@ import '../../../../shared/widgets/app_skeleton.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../gadai/screens/gadai_screen.dart';
 import '../../history/providers/history_provider.dart';
 import '../../history/screens/transaction_history_screen.dart';
 import '../../home/models/dashboard_model.dart';
@@ -431,16 +432,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _buildGridCard(
                             context,
                             title: 'Rahn',
-                            subtitle: 'Segera hadir',
+                            subtitle: 'Gadai Syariah',
                             icon: Icons.handshake_outlined,
                             iconColor: const Color(0xFFD97706),
                             iconBgColor: const Color(0xFFFFFBEB),
-                            badgeText: 'Coming Soon',
                             onTap: () {
-                              AppDialog.showComingSoon(
+                              Navigator.push(
                                 context,
-                                title: 'Segera Hadir',
-                                featureName: 'Layanan Rahn (Gadai Syariah)',
+                                MaterialPageRoute(builder: (context) => const GadaiScreen(showBackButton: true)),
                               );
                             },
                           ),
