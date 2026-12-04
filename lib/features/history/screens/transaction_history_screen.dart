@@ -148,6 +148,9 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> wit
                       _buildFilterChip('Simpanan Sukarela', tempJenis == 'sukarela', () {
                         setModalState(() => tempJenis = 'sukarela');
                       }),
+                      _buildFilterChip('Simpanan Karyawan', tempJenis == 'karyawan', () {
+                        setModalState(() => tempJenis = 'karyawan');
+                      }),
                       _buildFilterChip('Sijaka (Berjangka)', tempJenis == 'sijaka', () {
                         setModalState(() => tempJenis = 'sijaka');
                       }),
@@ -918,6 +921,8 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> wit
         return 'Simpanan Wajib';
       case 'sukarela':
         return 'Simpanan Sukarela';
+      case 'karyawan':
+        return 'Simpanan Karyawan';
       case 'sijaka':
         return 'Simpanan Sijaka';
       case 'sijaka_bagihasil':

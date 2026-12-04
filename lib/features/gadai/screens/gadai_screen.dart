@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../shared/widgets/app_dialog.dart';
 import '../../../../shared/widgets/premium_header.dart';
+import '../models/akad_model.dart';
+import '../services/akad_service.dart';
 import '../widgets/gadai_transaction_card.dart';
 
 class GadaiScreen extends StatefulWidget {
@@ -16,60 +19,53 @@ class GadaiScreen extends StatefulWidget {
 }
 
 class _GadaiScreenState extends State<GadaiScreen> {
+  final AkadService _akadService = AkadService();
   int _selectedFilterIndex = 0; // 0: Semua, 1: Aktif, 2: Selesai
 
-  final List<Map<String, dynamic>> _allTransactions = [
-    {
-      'noAkad': 'RHN/2026/08/014',
-      'itemName': 'Logam Mulia Antam 5 Gram',
-      'category': 'Emas Batangan 24K',
-      'taksiran': 'Rp 6.200.000',
-      'loanAmount': 'Rp 4.500.000',
-      'ujrah': 'Rp 45.000 / bln',
-      'dueDate': '15 Sep 2026',
-      'status': 'Aktif',
-      'icon': Icons.diamond_outlined,
-      'color': Color(0xFFD97706),
-      'lokasi': 'Brankas Khazanah Cabang Utama',
-      'tglAkad': '15 Mei 2026',
-    },
-    {
-      'noAkad': 'RHN/2026/08/022',
-      'itemName': 'BPKB Motor Honda Beat 2022',
-      'category': 'Kendaraan Bermotor (Roda 2)',
-      'taksiran': 'Rp 10.000.000',
-      'loanAmount': 'Rp 7.000.000',
-      'ujrah': 'Rp 70.000 / bln',
-      'dueDate': '20 Sep 2026',
-      'status': 'Aktif',
-      'icon': Icons.two_wheeler_outlined,
-      'color': Color(0xFF047857),
-      'lokasi': 'Deposit Box Dokumen Berharga',
-      'tglAkad': '20 Mei 2026',
-    },
-    {
-      'noAkad': 'RHN/2026/06/007',
-      'itemName': 'Laptop ASUS ROG Strix G15',
-      'category': 'Elektronik & Gadget',
-      'taksiran': 'Rp 7.500.000',
-      'loanAmount': 'Rp 5.000.000',
-      'ujrah': 'Rp 50.000 / bln',
-      'dueDate': '10 Agu 2026',
-      'status': 'Selesai',
-      'icon': Icons.laptop_mac_outlined,
-      'color': Color(0xFF64748B),
-      'lokasi': 'Sudah Diambil Pemilik',
-      'tglAkad': '10 Feb 2026',
-    },
-  ];
+  bool _isLoading = true;
+  String? _errorMessage;
+  AkadSummaryModel _summary = const AkadSummaryModel();
+  List<AkadModel> _allAkads = [];
 
-  List<Map<String, dynamic>> get _filteredTransactions {
-    if (_selectedFilterIndex == 1) {
-      return _allTransactions.where((t) => t['status'] == 'Aktif').toList();
-    } else if (_selectedFilterIndex == 2) {
-      return _allTransactions.where((t) => t['status'] == 'Selesai').toList();
+  @override
+  void initState() {
+    super.initState();
+    _loadAkads();
+  }
+
+  Future<void> _loadAkads({bool refresh = false}) async {
+    if (!refresh) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
     }
-    return _allTransactions;
+
+    try {
+      final result = await _akadService.getAkads(refresh: refresh);
+      if (!mounted) return;
+      setState(() {
+        _summary = result.summary;
+        _allAkads = result.items;
+        _isLoading = false;
+        _errorMessage = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  List<AkadModel> get _filteredTransactions {
+    if (_selectedFilterIndex == 1) {
+      return _allAkads.where((t) => t.isAktif).toList();
+    } else if (_selectedFilterIndex == 2) {
+      return _allAkads.where((t) => !t.isAktif).toList();
+    }
+    return _allAkads;
   }
 
   void _showAkadInfoModal() {
@@ -155,7 +151,7 @@ class _GadaiScreenState extends State<GadaiScreen> {
     );
   }
 
-  void _showDetailModal(Map<String, dynamic> item) {
+  void _showDetailModal(AkadModel item) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -189,10 +185,10 @@ class _GadaiScreenState extends State<GadaiScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: (item['color'] as Color).withValues(alpha: 0.12),
+                    color: item.colorTheme.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Icon(item['icon'] as IconData, size: 28, color: item['color'] as Color),
+                  child: Icon(item.iconData, size: 28, color: item.colorTheme),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -200,11 +196,11 @@ class _GadaiScreenState extends State<GadaiScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item['itemName'] as String,
+                        item.namaBarang,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
                       ),
                       Text(
-                        'No. Akad: ${item['noAkad']}',
+                        'No. Akad: ${item.noAkad}',
                         style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                       ),
                     ],
@@ -222,24 +218,24 @@ class _GadaiScreenState extends State<GadaiScreen> {
               ),
               child: Column(
                 children: [
-                  _buildDetailRow('Kategori Barang', item['category'] as String),
+                  _buildDetailRow('Kategori Barang', item.kategoriBarang),
                   _buildDetailDivider(),
-                  _buildDetailRow('Tanggal Akad', item['tglAkad'] as String),
+                  _buildDetailRow('Tanggal Akad', item.tglAkadLabel),
                   _buildDetailDivider(),
-                  _buildDetailRow('Nilai Taksiran', item['taksiran'] as String),
+                  _buildDetailRow('Nilai Taksiran', AppCurrency.format(item.nilaiTaksiran)),
                   _buildDetailDivider(),
-                  _buildDetailRow('Uang Pinjaman', item['loanAmount'] as String, isHighlight: true),
+                  _buildDetailRow('Uang Pinjaman', AppCurrency.format(item.uangPinjaman), isHighlight: true),
                   _buildDetailDivider(),
-                  _buildDetailRow('Biaya Titip (Ujrah)', item['ujrah'] as String),
+                  _buildDetailRow('Biaya Titip (Ujrah)', '${AppCurrency.format(item.ujrahBulanan)} / bln'),
                   _buildDetailDivider(),
-                  _buildDetailRow('Jatuh Tempo', item['dueDate'] as String),
+                  _buildDetailRow('Jatuh Tempo', item.jatuhTempoLabel),
                   _buildDetailDivider(),
-                  _buildDetailRow('Lokasi Penyimpanan', item['lokasi'] as String),
+                  _buildDetailRow('Lokasi Penyimpanan', item.lokasiPenyimpanan),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            if (item['status'] == 'Aktif')
+            if (item.isAktif)
               Row(
                 children: [
                   Expanded(
@@ -297,7 +293,9 @@ class _GadaiScreenState extends State<GadaiScreen> {
     );
   }
 
-  void _showBayarModal(Map<String, dynamic> item, {required bool isPelunasan}) {
+  void _showBayarModal(AkadModel item, {required bool isPelunasan}) {
+    final loanFormatted = AppCurrency.format(item.uangPinjaman);
+    final ujrahFormatted = '${AppCurrency.format(item.ujrahBulanan)} / bln';
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -332,8 +330,8 @@ class _GadaiScreenState extends State<GadaiScreen> {
             const SizedBox(height: 8),
             Text(
               isPelunasan
-                  ? 'Anda akan melunasi pokok pinjaman ${item['loanAmount']} untuk mengambil kembali ${item['itemName']}.'
-                  : 'Pembayaran biaya pemeliharaan & penyimpanan (${item['ujrah']}) untuk memperpanjang masa gadai selama 30 hari.',
+                  ? 'Anda akan melunasi pokok pinjaman $loanFormatted untuk mengambil kembali ${item.namaBarang}.'
+                  : 'Pembayaran biaya pemeliharaan & penyimpanan ($ujrahFormatted) untuk memperpanjang masa gadai selama 30 hari.',
               style: const TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.4),
             ),
             const SizedBox(height: 20),
@@ -365,8 +363,8 @@ class _GadaiScreenState extends State<GadaiScreen> {
                     context,
                     title: isPelunasan ? 'Pengajuan Tebus Diproses' : 'Pembayaran Ujrah Berhasil',
                     message: isPelunasan
-                        ? 'Pengajuan tebus ${item['itemName']} berhasil diproses!'
-                        : 'Pembayaran ujrah ${item['itemName']} berhasil!',
+                        ? 'Pengajuan tebus ${item.namaBarang} berhasil diproses!'
+                        : 'Pembayaran ujrah ${item.namaBarang} berhasil!',
                   );
                 },
                 style: ElevatedButton.styleFrom(
@@ -584,10 +582,12 @@ class _GadaiScreenState extends State<GadaiScreen> {
 
           // Main Scrollable Area
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 110),
-              physics: const BouncingScrollPhysics(),
-              child: Column(
+            child: RefreshIndicator(
+              onRefresh: () => _loadAkads(refresh: true),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 110),
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 20),
@@ -671,9 +671,9 @@ class _GadaiScreenState extends State<GadaiScreen> {
                                 style: TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w500),
                               ),
                               const SizedBox(height: 4),
-                              const Text(
-                                'Rp 11.500.000',
-                                style: TextStyle(
+                              Text(
+                                AppCurrency.format(_summary.totalPinjamanAktif),
+                                style: const TextStyle(
                                   fontSize: 27,
                                   fontWeight: FontWeight.w900,
                                   color: Colors.white,
@@ -694,30 +694,30 @@ class _GadaiScreenState extends State<GadaiScreen> {
                                   children: [
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: const [
-                                        Text(
+                                      children: [
+                                        const Text(
                                           'Nilai Taksiran Barang',
                                           style: TextStyle(color: Colors.white70, fontSize: 11),
                                         ),
-                                        SizedBox(height: 2),
+                                        const SizedBox(height: 2),
                                         Text(
-                                          'Rp 16.200.000',
-                                          style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                                          AppCurrency.format(_summary.totalTaksiranAktif),
+                                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ),
                                     Container(width: 1, height: 26, color: Colors.white24),
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: const [
-                                        Text(
+                                      children: [
+                                        const Text(
                                           'Biaya Pemeliharaan',
                                           style: TextStyle(color: Colors.white70, fontSize: 11),
                                         ),
-                                        SizedBox(height: 2),
+                                        const SizedBox(height: 2),
                                         Text(
-                                          'Rp 115.000 / bln',
-                                          style: TextStyle(color: Color(0xFFFDE047), fontSize: 13, fontWeight: FontWeight.bold),
+                                          '${AppCurrency.format(_summary.totalUjrahAktif)} / bln',
+                                          style: const TextStyle(color: Color(0xFFFDE047), fontSize: 13, fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ),
@@ -779,9 +779,9 @@ class _GadaiScreenState extends State<GadaiScreen> {
                       ),
                       child: Row(
                         children: [
-                          _buildFilterTab(0, 'Semua (3)'),
-                          _buildFilterTab(1, 'Aktif (2)'),
-                          _buildFilterTab(2, 'Selesai (1)'),
+                          _buildFilterTab(0, 'Semua (${_summary.countAll})'),
+                          _buildFilterTab(1, 'Aktif (${_summary.countAktif})'),
+                          _buildFilterTab(2, 'Selesai (${_summary.countSelesai})'),
                         ],
                       ),
                     ),
@@ -815,22 +815,86 @@ class _GadaiScreenState extends State<GadaiScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        ..._filteredTransactions.map((trx) {
-                          return GadaiTransactionCard(
-                            noAkad: trx['noAkad'] as String,
-                            itemName: trx['itemName'] as String,
-                            category: trx['category'] as String,
-                            taksiran: trx['taksiran'] as String,
-                            loanAmount: trx['loanAmount'] as String,
-                            ujrah: trx['ujrah'] as String,
-                            dueDate: trx['dueDate'] as String,
-                            status: trx['status'] as String,
-                            iconData: trx['icon'] as IconData,
-                            colorTheme: trx['color'] as Color,
-                            onTapDetail: () => _showDetailModal(trx),
-                            onTapPay: () => _showBayarModal(trx, isPelunasan: false),
-                          );
-                        }),
+                        if (_isLoading)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 36),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        else if (_errorMessage != null)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: const Color(0xFFFECDD3)),
+                            ),
+                            child: Column(
+                              children: [
+                                const Icon(Icons.cloud_off_rounded, size: 36, color: Color(0xFFE11D48)),
+                                const SizedBox(height: 10),
+                                Text(
+                                  _errorMessage!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton.icon(
+                                  onPressed: () => _loadAkads(),
+                                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                                  label: const Text('Coba Lagi'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: primaryColor,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else if (_filteredTransactions.isEmpty)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: Column(
+                              children: [
+                                Icon(Icons.receipt_long_outlined, size: 40, color: Colors.grey.shade400),
+                                const SizedBox(height: 10),
+                                const Text(
+                                  'Belum ada data akad',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Data akad Rahn Anda dari sistem utama akan tampil di sini setelah tersinkronisasi.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                                ),
+                              ],
+                            ),
+                          )
+                        else
+                          ..._filteredTransactions.map((trx) {
+                            return GadaiTransactionCard(
+                              noAkad: trx.noAkad,
+                              itemName: trx.namaBarang,
+                              category: trx.kategoriBarang,
+                              taksiran: AppCurrency.format(trx.nilaiTaksiran),
+                              loanAmount: AppCurrency.format(trx.uangPinjaman),
+                              ujrah: '${AppCurrency.format(trx.ujrahBulanan)} / bln',
+                              dueDate: trx.jatuhTempoLabel,
+                              status: trx.statusLabel,
+                              iconData: trx.iconData,
+                              colorTheme: trx.colorTheme,
+                              onTapDetail: () => _showDetailModal(trx),
+                              onTapPay: () => _showBayarModal(trx, isPelunasan: false),
+                            );
+                          }),
                       ],
                     ),
                   ),
@@ -889,6 +953,7 @@ class _GadaiScreenState extends State<GadaiScreen> {
                   const SizedBox(height: 30),
                 ],
               ),
+            ),
             ),
           ),
         ],

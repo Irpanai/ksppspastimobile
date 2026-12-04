@@ -15,7 +15,12 @@ import '../../../../shared/widgets/premium_header.dart';
 import '../../main_nav/screens/main_nav_screen.dart';
 
 class TarikSimpananScreen extends StatefulWidget {
-  const TarikSimpananScreen({super.key});
+  final String? initialSumber;
+
+  const TarikSimpananScreen({
+    super.key,
+    this.initialSumber,
+  });
 
   @override
   State<TarikSimpananScreen> createState() => _TarikSimpananScreenState();
@@ -56,8 +61,12 @@ class _TarikSimpananScreenState extends State<TarikSimpananScreen> with SingleTi
   // Riwayat State
   List<PenarikanItemModel> _riwayatList = [];
   Map<String, PenarikanItemModel> _activePendingsByJenis = {};
-  String get _currentJenisSimpanan => _selectedSumber == 'saldo_sijaka' ? 'bagihasil_sijaka' : 'sukarela';
-  String get _currentJenisLabel => _selectedSumber == 'saldo_sijaka' ? 'Bagi Hasil Sijaka' : 'Simpanan Sukarela';
+  String get _currentJenisSimpanan => _selectedSumber == 'saldo_sijaka'
+      ? 'bagihasil_sijaka'
+      : (_selectedSumber == 'simpanan_karyawan' ? 'karyawan' : 'sukarela');
+  String get _currentJenisLabel => _selectedSumber == 'saldo_sijaka'
+      ? 'Bagi Hasil Sijaka'
+      : (_selectedSumber == 'simpanan_karyawan' ? 'Simpanan Karyawan' : 'Simpanan Sukarela');
   PenarikanItemModel? get _activePendingPengajuan => _activePendingsByJenis[_currentJenisSimpanan];
   bool get _hasActivePending => _activePendingPengajuan != null;
   bool _isLoadingRiwayat = false;
@@ -141,6 +150,9 @@ class _TarikSimpananScreenState extends State<TarikSimpananScreen> with SingleTi
   @override
   void initState() {
     super.initState();
+    if (widget.initialSumber != null && widget.initialSumber!.isNotEmpty) {
+      _selectedSumber = widget.initialSumber!;
+    }
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
       setState(() {});
@@ -278,9 +290,11 @@ class _TarikSimpananScreenState extends State<TarikSimpananScreen> with SingleTi
     final dashboard = context.read<DashboardProvider>().dashboardData?.ringkasanSaldo;
     final realBalance = _selectedSumber == 'saldo_sijaka'
         ? (dashboard?.saldoBagihasilSijaka ?? 0)
-        : (dashboard?.saldoSukarela ?? 0);
+        : (_selectedSumber == 'simpanan_karyawan'
+            ? (dashboard?.saldoKaryawan ?? 0)
+            : (dashboard?.saldoSukarela ?? 0));
 
-    final currentType = _selectedSumber == 'saldo_sijaka' ? 'bagihasil_sijaka' : 'sukarela';
+    final currentType = _currentJenisSimpanan;
     final pendingForSelected = _riwayatList
         .where((it) => it.isPending && it.jenisSimpanan == currentType)
         .fold<num>(0, (sum, it) => sum + it.nominal);
@@ -344,7 +358,7 @@ class _TarikSimpananScreenState extends State<TarikSimpananScreen> with SingleTi
       await _savingsService.ajukanPenarikan(
         nominal: amount,
         pin: verifiedPin,
-        jenisSimpanan: _selectedSumber == 'saldo_sijaka' ? 'bagihasil_sijaka' : 'sukarela',
+        jenisSimpanan: _currentJenisSimpanan,
         namaBank: finalBank,
         noRekening: _accountNoController.text.trim(),
         atasNama: _accountNameController.text.trim(),
@@ -1580,11 +1594,14 @@ class _TarikSimpananScreenState extends State<TarikSimpananScreen> with SingleTi
   Widget _buildBalanceBanner(dynamic dashboard) {
     num realBalance = 0;
     String label = 'Saldo Sirela (Sukarela)';
-    final String currentType = _selectedSumber == 'saldo_sijaka' ? 'bagihasil_sijaka' : 'sukarela';
+    final String currentType = _currentJenisSimpanan;
 
     if (_selectedSumber == 'saldo_sijaka') {
       realBalance = dashboard?.saldoBagihasilSijaka ?? 0;
       label = 'Saldo Bagi Hasil (Nisbah)';
+    } else if (_selectedSumber == 'simpanan_karyawan') {
+      realBalance = dashboard?.saldoKaryawan ?? 0;
+      label = 'Saldo Simpanan Karyawan';
     } else {
       realBalance = dashboard?.saldoSukarela ?? 0;
       label = 'Saldo Sirela (Sukarela)';
@@ -1699,6 +1716,16 @@ class _TarikSimpananScreenState extends State<TarikSimpananScreen> with SingleTi
         'badgeText': 'Nisbah Sijaka',
         'icon': Icons.monetization_on_outlined,
         'color': const Color(0xFF0E7955),
+      };
+    }
+    if (type == 'simpanan_karyawan') {
+      return {
+        'type': 'simpanan_karyawan',
+        'title': 'Simpanan Karyawan',
+        'subtitle': 'Simpanan khusus Anggota Karyawan yang dapat ditarik sesuai saldo tersedia',
+        'badgeText': 'Khusus Karyawan',
+        'icon': Icons.work_outline_rounded,
+        'color': const Color(0xFFD97706),
       };
     }
     return {
@@ -1900,8 +1927,12 @@ class _TarikSimpananScreenState extends State<TarikSimpananScreen> with SingleTi
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
+        final dashData = context.read<DashboardProvider>().dashboardData;
+        final showKaryawan = (dashData?.anggota?.isKaryawan ?? false) ||
+            ((dashData?.ringkasanSaldo.saldoKaryawan ?? 0) > 0);
         final sources = [
           _getSumberDanaData('simpanan_sukarela'),
+          if (showKaryawan) _getSumberDanaData('simpanan_karyawan'),
           _getSumberDanaData('saldo_sijaka'),
         ];
 

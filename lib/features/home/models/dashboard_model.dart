@@ -121,6 +121,8 @@ class DashboardAnggota {
   final DateTime? tanggalPertamaGabung;
   final String? namaPanggilan;
   final String? callName;
+  final String? jenisKeanggotaan;
+  final bool isKaryawan;
 
   DashboardAnggota({
     required this.id,
@@ -128,6 +130,8 @@ class DashboardAnggota {
     required this.nama,
     this.namaPanggilan,
     this.callName,
+    this.jenisKeanggotaan,
+    bool? isKaryawan,
     required this.status,
     String? statusKeanggotaan,
     bool? isPokokPaid,
@@ -145,7 +149,9 @@ class DashboardAnggota {
     this.isReaktivasi = false,
     this.noAnggotaLama,
     this.tanggalPertamaGabung,
-  })  : statusKeanggotaan = statusKeanggotaan ?? status,
+  })  : isKaryawan = isKaryawan ??
+            ((jenisKeanggotaan ?? '').trim().toLowerCase() == 'anggota karyawan'),
+        statusKeanggotaan = statusKeanggotaan ?? status,
         isPokokPaid = isPokokPaid ?? (status.toLowerCase() == 'aktif'),
         isWajibPaid = isWajibPaid ?? (status.toLowerCase() == 'aktif'),
         isMemberActive = isMemberActive ??
@@ -258,6 +264,10 @@ class DashboardAnggota {
       nama: json['nama']?.toString() ?? '',
       namaPanggilan: json['nama_panggilan']?.toString(),
       callName: json['call_name']?.toString(),
+      jenisKeanggotaan: json['jenis_keanggotaan']?.toString(),
+      isKaryawan: json['is_karyawan'] == true ||
+          json['is_karyawan'] == 1 ||
+          (json['jenis_keanggotaan']?.toString().trim().toLowerCase() == 'anggota karyawan'),
       status: statusStr,
       statusKeanggotaan: json['status_keanggotaan']?.toString() ?? statusStr,
       isPokokPaid: parsedPokokPaid,
@@ -306,6 +316,8 @@ class DashboardAnggota {
       'bulan_daftar': bulanDaftar,
       'tahun_daftar': tahunDaftar,
       'wajib_terbayar': wajibTerbayar,
+      'jenis_keanggotaan': jenisKeanggotaan,
+      'is_karyawan': isKaryawan,
     };
   }
 }
@@ -316,6 +328,9 @@ class RingkasanSaldo {
   final num saldoSukarela;
   final num saldoSukarelaTersedia;
   final num saldoSukarelaPending;
+  final num saldoKaryawan;
+  final num saldoKaryawanTersedia;
+  final num saldoKaryawanPending;
   final num saldoSijaka;
   final num saldoBagihasilSijaka;
   final num saldoBagihasilTersedia;
@@ -329,6 +344,9 @@ class RingkasanSaldo {
     required this.saldoSukarela,
     num? saldoSukarelaTersedia,
     this.saldoSukarelaPending = 0,
+    this.saldoKaryawan = 0,
+    num? saldoKaryawanTersedia,
+    this.saldoKaryawanPending = 0,
     required this.saldoSijaka,
     required this.saldoBagihasilSijaka,
     num? saldoBagihasilTersedia,
@@ -336,6 +354,7 @@ class RingkasanSaldo {
     required this.totalSimpanan,
     this.hasPendingPenarikan = false,
   })  : saldoSukarelaTersedia = saldoSukarelaTersedia ?? saldoSukarela,
+        saldoKaryawanTersedia = saldoKaryawanTersedia ?? saldoKaryawan,
         saldoBagihasilTersedia = saldoBagihasilTersedia ?? saldoBagihasilSijaka;
 
   num get saldoPokokDanWajib => saldoPokok + saldoWajib;
@@ -353,6 +372,12 @@ class RingkasanSaldo {
         ? parseNum(json['saldo_sukarela_tersedia'])
         : (sukarela - sukarelaPending > 0 ? sukarela - sukarelaPending : 0);
 
+    final karyawan = parseNum(json['saldo_karyawan']);
+    final karyawanPending = parseNum(json['saldo_karyawan_pending']);
+    final karyawanTersedia = json['saldo_karyawan_tersedia'] != null
+        ? parseNum(json['saldo_karyawan_tersedia'])
+        : (karyawan - karyawanPending > 0 ? karyawan - karyawanPending : 0);
+
     final bagihasil = parseNum(json['saldo_bagihasil_sijaka']);
     final bagihasilPending = parseNum(json['saldo_bagihasil_pending']);
     final bagihasilTersedia = json['saldo_bagihasil_tersedia'] != null
@@ -365,12 +390,15 @@ class RingkasanSaldo {
       saldoSukarela: sukarela,
       saldoSukarelaTersedia: sukarelaTersedia,
       saldoSukarelaPending: sukarelaPending,
+      saldoKaryawan: karyawan,
+      saldoKaryawanTersedia: karyawanTersedia,
+      saldoKaryawanPending: karyawanPending,
       saldoSijaka: parseNum(json['saldo_sijaka']),
       saldoBagihasilSijaka: bagihasil,
       saldoBagihasilTersedia: bagihasilTersedia,
       saldoBagihasilPending: bagihasilPending,
       totalSimpanan: parseNum(json['total_simpanan']),
-      hasPendingPenarikan: json['has_pending_penarikan'] == true || (sukarelaPending + bagihasilPending) > 0,
+      hasPendingPenarikan: json['has_pending_penarikan'] == true || (sukarelaPending + karyawanPending + bagihasilPending) > 0,
     );
   }
 
@@ -381,6 +409,9 @@ class RingkasanSaldo {
       'saldo_sukarela': saldoSukarela,
       'saldo_sukarela_tersedia': saldoSukarelaTersedia,
       'saldo_sukarela_pending': saldoSukarelaPending,
+      'saldo_karyawan': saldoKaryawan,
+      'saldo_karyawan_tersedia': saldoKaryawanTersedia,
+      'saldo_karyawan_pending': saldoKaryawanPending,
       'saldo_sijaka': saldoSijaka,
       'saldo_bagihasil_sijaka': saldoBagihasilSijaka,
       'saldo_bagihasil_tersedia': saldoBagihasilTersedia,

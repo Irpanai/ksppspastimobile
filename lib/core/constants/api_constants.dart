@@ -118,6 +118,9 @@ class ApiConstants {
   static const String sijaka = '/member/sijaka';
   static const String sijakaProduk = '/member/sijaka/produk';
   static String sijakaDetail(int id) => '/member/sijaka/$id';
+  static const String memberAkad = '/member/akad';
+  static String memberAkadDetail(int id) => '/member/akad/$id';
+  static const String memberAkadSync = '/member/akad/sync';
   static const String memberProfile = '/member/profile';
   static const String updateProfile = '/member/profile';
   static const String changePassword = '/member/profile/password';

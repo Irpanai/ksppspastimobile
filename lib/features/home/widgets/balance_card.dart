@@ -30,6 +30,8 @@ class _BalanceCardState extends State<BalanceCard> {
     final totalSimpanan = ringkasan?.totalSimpanan ?? 0;
     final pokokDanWajib = ringkasan?.saldoPokokDanWajib ?? 0;
     final sukarela = ringkasan?.saldoSukarela ?? 0;
+    final karyawan = ringkasan?.saldoKaryawan ?? 0;
+    final isKaryawan = dashboardProvider.dashboardData?.anggota?.isKaryawan ?? (karyawan > 0);
     final sijaka = ringkasan?.saldoSijaka ?? 0;
     final bagiHasil = ringkasan?.saldoBagihasilSijaka ?? 0;
     final bilyetAktif = statistiks?.jumlahBilyetSijakaAktif ?? 0;
@@ -63,8 +65,8 @@ class _BalanceCardState extends State<BalanceCard> {
                 child: _buildGreenCard(
                   context,
                   title: 'Total Simpanan Anggota',
-                  balance: pokokDanWajib + sukarela,
-                  extraInfo: 'Pokok, Wajib & Sukarela',
+                  balance: pokokDanWajib + sukarela + karyawan,
+                  extraInfo: isKaryawan ? 'Pokok, Wajib, Sukarela & Karyawan' : 'Pokok, Wajib & Sukarela',
                   icon: Icons.account_balance_wallet_rounded,
                   colorOverride: const [Color(0xFF14532D), Color(0xFF166534)], // Dark Green
                 ),

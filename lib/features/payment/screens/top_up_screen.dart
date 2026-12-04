@@ -136,6 +136,9 @@ class _TopUpScreenState extends State<TopUpScreen> {
     } else if (init == 'sijaka' || init == 'pembukaan_sijaka') {
       _selectedType = 'pembukaan_sijaka';
       _amountController.text = AppCurrency.format(1000000).replaceAll('Rp ', '');
+    } else if ((init == 'karyawan' || init == 'simpanan_karyawan') && (dashboardAnggota?.isKaryawan ?? false)) {
+      _selectedType = 'simpanan_karyawan';
+      _amountController.text = AppCurrency.format(100000).replaceAll('Rp ', '');
     } else {
       _selectedType = 'simpanan_sukarela';
       _amountController.text = AppCurrency.format(100000).replaceAll('Rp ', '');
@@ -246,7 +249,7 @@ class _TopUpScreenState extends State<TopUpScreen> {
 
     setState(() {
       _selectedType = type;
-      if (type == 'simpanan_sukarela') {
+      if (type == 'simpanan_sukarela' || type == 'simpanan_karyawan') {
         _amountController.text = AppCurrency.format(100000).replaceAll('Rp ', '');
       } else if (type == 'simpanan_wajib') {
         final anggota = context.read<DashboardProvider>().dashboardData?.anggota;
@@ -683,6 +686,19 @@ class _TopUpScreenState extends State<TopUpScreen> {
           'isLocked': isMustActivate,
           'isSuccessBadge': false,
         };
+      case 'simpanan_karyawan':
+        return {
+          'type': 'simpanan_karyawan',
+          'title': 'Simpanan Karyawan',
+          'subtitle': isMustActivate
+              ? (isKeluar ? 'Selesaikan Daftar Ulang (Pokok + Wajib) terlebih dahulu' : 'Selesaikan Aktivasi Anggota (Pokok + Wajib) terlebih dahulu')
+              : 'Simpanan khusus Anggota Karyawan KSPPS PASTI',
+          'badgeText': isMustActivate ? 'Perlu Aktivasi' : 'Khusus Karyawan',
+          'icon': Icons.work_outline_rounded,
+          'color': const Color(0xFFD97706),
+          'isLocked': isMustActivate,
+          'isSuccessBadge': false,
+        };
       case 'simpanan_sukarela':
       default:
         return {
@@ -941,8 +957,12 @@ class _TopUpScreenState extends State<TopUpScreen> {
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         final List<Map<String, dynamic>> availableTypes = [];
+        final isKaryawan = context.read<DashboardProvider>().dashboardData?.anggota?.isKaryawan ?? false;
 
         availableTypes.add(_getTypeCardData('simpanan_sukarela', isPokokPaid, isKeluar: isKeluar, isNonaktif: isNonaktif));
+        if (isKaryawan) {
+          availableTypes.add(_getTypeCardData('simpanan_karyawan', isPokokPaid, isKeluar: isKeluar, isNonaktif: isNonaktif));
+        }
         availableTypes.add(_getTypeCardData('simpanan_wajib', isPokokPaid, isKeluar: isKeluar, isNonaktif: isNonaktif));
         if (!isPokokPaid) {
           availableTypes.add(_getTypeCardData('simpanan_pokok', isPokokPaid, isKeluar: isKeluar, isNonaktif: isNonaktif));

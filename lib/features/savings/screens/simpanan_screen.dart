@@ -15,8 +15,13 @@ class SimpananScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dashboardData = context.watch<DashboardProvider>().dashboardData;
+    final showKaryawan = (dashboardData?.anggota?.isKaryawan ?? false) ||
+        ((dashboardData?.ringkasanSaldo.saldoKaryawan ?? 0) > 0);
+
     return DefaultTabController(
-      length: 3,
+      key: ValueKey<int>(showKaryawan ? 4 : 3),
+      length: showKaryawan ? 4 : 3,
       child: Scaffold(
         backgroundColor: const Color(0xFFF8FAFC),
         body: Column(
@@ -47,33 +52,40 @@ class SimpananScreen extends StatelessWidget {
                   unselectedLabelColor: Colors.white.withValues(alpha: 0.8),
                   labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   dividerColor: Colors.transparent,
-                  tabs: const [
-                    Tab(text: 'Pokok'),
-                    Tab(text: 'Wajib'),
-                    Tab(text: 'Sukarela'),
+                  tabs: [
+                    const Tab(text: 'Pokok'),
+                    const Tab(text: 'Wajib'),
+                    const Tab(text: 'Sukarela'),
+                    if (showKaryawan) const Tab(text: 'Karyawan'),
                   ],
                 ),
               ),
             ),
-            const Expanded(
+            Expanded(
               child: TabBarView(
-                physics: ClampingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 children: [
-                  _SimpananTabView(
+                  const _SimpananTabView(
                     jenis: 'pokok',
                     title: 'Pokok',
                     gradientColors: [Color(0xFF1B5E20), Color(0xFF388E3C)],
                   ),
-                  _SimpananTabView(
+                  const _SimpananTabView(
                     jenis: 'wajib',
                     title: 'Wajib',
                     gradientColors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
                   ),
-                  _SimpananTabView(
+                  const _SimpananTabView(
                     jenis: 'sukarela',
                     title: 'Sukarela',
                     gradientColors: [Color(0xFF388E3C), Color(0xFF81C784)],
                   ),
+                  if (showKaryawan)
+                    const _SimpananTabView(
+                      jenis: 'karyawan',
+                      title: 'Karyawan',
+                      gradientColors: [Color(0xFFB45309), Color(0xFFF59E0B)],
+                    ),
                 ],
               ),
             ),
@@ -144,6 +156,8 @@ class _SimpananTabViewState extends State<_SimpananTabView> {
         return ringkasan.saldoWajib;
       case 'sukarela':
         return ringkasan.saldoSukarela;
+      case 'karyawan':
+        return ringkasan.saldoKaryawan;
       default:
         return 0;
     }
@@ -352,14 +366,16 @@ class _SimpananTabViewState extends State<_SimpananTabView> {
                       ),
                     ),
                   ),
-                  if (widget.jenis == 'sukarela') ...[
+                  if (widget.jenis == 'sukarela' || widget.jenis == 'karyawan') ...[
                     const SizedBox(width: 6),
                     InkWell(
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const TarikSimpananScreen(),
+                            builder: (context) => TarikSimpananScreen(
+                              initialSumber: widget.jenis == 'karyawan' ? 'simpanan_karyawan' : 'simpanan_sukarela',
+                            ),
                           ),
                         );
                       },
