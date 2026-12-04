@@ -222,11 +222,7 @@ class _GadaiScreenState extends State<GadaiScreen> {
                   _buildDetailDivider(),
                   _buildDetailRow('Tanggal Akad', item.tglAkadLabel),
                   _buildDetailDivider(),
-                  _buildDetailRow('Nilai Taksiran', AppCurrency.format(item.nilaiTaksiran)),
-                  _buildDetailDivider(),
                   _buildDetailRow('Uang Pinjaman', AppCurrency.format(item.uangPinjaman), isHighlight: true),
-                  _buildDetailDivider(),
-                  _buildDetailRow('Biaya Titip (Ujrah)', '${AppCurrency.format(item.ujrahBulanan)} / bln'),
                   _buildDetailDivider(),
                   _buildDetailRow('Jatuh Tempo', item.jatuhTempoLabel),
                   _buildDetailDivider(),
@@ -234,59 +230,59 @@ class _GadaiScreenState extends State<GadaiScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            if (item.isAktif)
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _showBayarModal(item, isPelunasan: false);
-                      },
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF047857),
-                        side: const BorderSide(color: Color(0xFF86EFAC)),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: const Text('Perpanjang Ujrah', style: TextStyle(fontWeight: FontWeight.bold)),
+            if (item.isAktif) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Estimasi Pembayaran',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF166534)),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _showBayarModal(item, isPelunasan: true);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: const Text('Tebus Barang', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    _buildDetailRow('Perpanjangan', AppCurrency.format(item.biayaPerpanjangan)),
+                    const Divider(height: 8, thickness: 0.8, color: Color(0xFFDCFCE7)),
+                    _buildDetailRow('Pelunasan', AppCurrency.format(item.nominalPelunasan), isHighlight: true),
+                    const SizedBox(height: 8),
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.store_mall_directory_outlined, size: 14, color: Color(0xFF15803D)),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Pembayaran perpanjangan & pelunasan dilakukan langsung di kantor cabang.',
+                            style: TextStyle(fontSize: 11, color: Color(0xFF15803D), height: 1.35),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              )
-            else
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 0,
-                  ),
-                  child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
+                  ],
                 ),
               ),
+            ],
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
+                ),
+                child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+            ),
           ],
         ),
       ),
@@ -682,7 +678,7 @@ class _GadaiScreenState extends State<GadaiScreen> {
                               ),
                               const SizedBox(height: 18),
 
-                              // Secondary Metrics in Pill
+                              // Secondary Metrics in Pill (3 Status: Aktif, Lelang, Fix Lelang)
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                 decoration: BoxDecoration(
@@ -690,36 +686,56 @@ class _GadaiScreenState extends State<GadaiScreen> {
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        const Text(
-                                          'Nilai Taksiran Barang',
-                                          style: TextStyle(color: Colors.white70, fontSize: 11),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          AppCurrency.format(_summary.totalTaksiranAktif),
-                                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                                        ),
-                                      ],
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Akad Aktif',
+                                            style: TextStyle(color: Colors.white70, fontSize: 11),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${_summary.countAktif} Barang',
+                                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                     Container(width: 1, height: 26, color: Colors.white24),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        const Text(
-                                          'Biaya Pemeliharaan',
-                                          style: TextStyle(color: Colors.white70, fontSize: 11),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          '${AppCurrency.format(_summary.totalUjrahAktif)} / bln',
-                                          style: const TextStyle(color: Color(0xFFFDE047), fontSize: 13, fontWeight: FontWeight.bold),
-                                        ),
-                                      ],
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          const Text(
+                                            'Lelang',
+                                            style: TextStyle(color: Colors.white70, fontSize: 11),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${_summary.countLelang} Barang',
+                                            style: const TextStyle(color: Color(0xFFFDE047), fontSize: 13, fontWeight: FontWeight.bold),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(width: 1, height: 26, color: Colors.white24),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          const Text(
+                                            'Fix Lelang',
+                                            style: TextStyle(color: Colors.white70, fontSize: 11),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${_summary.countFixLelang} Barang',
+                                            style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 13, fontWeight: FontWeight.bold),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -780,7 +796,7 @@ class _GadaiScreenState extends State<GadaiScreen> {
                       child: Row(
                         children: [
                           _buildFilterTab(0, 'Semua (${_summary.countAll})'),
-                          _buildFilterTab(1, 'Aktif (${_summary.countAktif})'),
+                          _buildFilterTab(1, 'Aktif (${_summary.countAktif + _summary.countLelang})'),
                           _buildFilterTab(2, 'Selesai (${_summary.countSelesai})'),
                         ],
                       ),

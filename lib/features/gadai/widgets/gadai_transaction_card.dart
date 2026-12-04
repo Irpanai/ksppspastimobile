@@ -32,7 +32,31 @@ class GadaiTransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isActive = status == 'Aktif';
+    final String lowerStatus = status.toLowerCase();
+    final bool isLelang = lowerStatus == 'lelang';
+    final bool isFixLelang = lowerStatus == 'fix lelang';
+    final bool isActive = lowerStatus == 'aktif' || isLelang;
+
+    final Color pillBg = isFixLelang
+        ? const Color(0xFFFFF1F2)
+        : (isLelang
+            ? const Color(0xFFFFFBEB)
+            : (isActive ? const Color(0xFFECFDF5) : const Color(0xFFE2E8F0)));
+    final Color pillBorder = isFixLelang
+        ? const Color(0xFFFECDD3)
+        : (isLelang
+            ? const Color(0xFFFDE68A)
+            : (isActive ? const Color(0xFFA7F3D0) : const Color(0xFFCBD5E1)));
+    final Color pillDot = isFixLelang
+        ? const Color(0xFFE11D48)
+        : (isLelang
+            ? const Color(0xFFD97706)
+            : (isActive ? const Color(0xFF10B981) : const Color(0xFF64748B)));
+    final Color pillText = isFixLelang
+        ? const Color(0xFF9F1239)
+        : (isLelang
+            ? const Color(0xFF92400E)
+            : (isActive ? const Color(0xFF065F46) : const Color(0xFF475569)));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -40,13 +64,13 @@ class GadaiTransactionCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isActive ? const Color(0xFFE2E8F0) : const Color(0xFFF1F5F9),
+          color: isFixLelang ? const Color(0xFFFECDD3) : const Color(0xFFCBD5E1),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isActive ? 0.04 : 0.02),
-            blurRadius: 12,
+            color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+            blurRadius: 14,
             offset: const Offset(0, 4),
           ),
         ],
@@ -58,13 +82,15 @@ class GadaiTransactionCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: isActive ? const Color(0xFFF8FAFC) : const Color(0xFFF1F5F9),
+              color: isFixLelang
+                  ? const Color(0xFFFFF8F9)
+                  : (isLelang ? const Color(0xFFFFFCF0) : const Color(0xFFF8FAFC)),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(19),
                 topRight: Radius.circular(19),
               ),
               border: const Border(
-                bottom: BorderSide(color: Color(0xFFF1F5F9), width: 1),
+                bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
               ),
             ),
             child: Row(
@@ -87,10 +113,10 @@ class GadaiTransactionCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
-                    color: isActive ? const Color(0xFFECFDF5) : const Color(0xFFE2E8F0),
+                    color: pillBg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isActive ? const Color(0xFFA7F3D0) : const Color(0xFFCBD5E1),
+                      color: pillBorder,
                       width: 1,
                     ),
                   ),
@@ -101,7 +127,7 @@ class GadaiTransactionCard extends StatelessWidget {
                         width: 6,
                         height: 6,
                         decoration: BoxDecoration(
-                          color: isActive ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                          color: pillDot,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -111,7 +137,7 @@ class GadaiTransactionCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isActive ? const Color(0xFF065F46) : const Color(0xFF475569),
+                          color: pillText,
                         ),
                       ),
                     ],
@@ -172,54 +198,23 @@ class GadaiTransactionCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEDF2F7)),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Pinjaman
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Uang Pinjaman',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          loanAmount,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
-                            color: isActive ? Theme.of(context).colorScheme.primary : const Color(0xFF1E293B),
-                          ),
-                        ),
-                      ],
-                    ),
+                  const Text(
+                    'Uang Pinjaman',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
                   ),
-                  Container(width: 1, height: 28, color: const Color(0xFFE2E8F0)),
-                  const SizedBox(width: 12),
-                  // Taksiran
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Nilai Taksiran',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          taksiran,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF334155),
-                          ),
-                        ),
-                      ],
+                  Text(
+                    loanAmount,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                      color: isActive ? Theme.of(context).colorScheme.primary : const Color(0xFF1E293B),
                     ),
                   ),
                 ],
@@ -260,33 +255,16 @@ class GadaiTransactionCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Row(
-                        children: [
-                          OutlinedButton(
-                            onPressed: onTapDetail,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF334155),
-                              side: const BorderSide(color: Color(0xFFCBD5E1)),
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              minimumSize: const Size(0, 34),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: const Text('Detail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                          ),
-                          const SizedBox(width: 8),
-                          ElevatedButton(
-                            onPressed: onTapPay,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).colorScheme.primary,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                              minimumSize: const Size(0, 34),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: const Text('Bayar Ujrah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          ),
-                        ],
+                      OutlinedButton(
+                        onPressed: onTapDetail,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF334155),
+                          side: const BorderSide(color: Color(0xFFCBD5E1)),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          minimumSize: const Size(0, 34),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        child: const Text('Detail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                       ),
                     ],
                   )
@@ -297,16 +275,20 @@ class GadaiTransactionCard extends StatelessWidget {
                         children: [
                           Container(
                             padding: const EdgeInsets.all(3),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF10B981),
+                            decoration: BoxDecoration(
+                              color: isFixLelang ? const Color(0xFFE11D48) : const Color(0xFF10B981),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.check, size: 12, color: Colors.white),
+                            child: Icon(isFixLelang ? Icons.gavel_rounded : Icons.check, size: 12, color: Colors.white),
                           ),
                           const SizedBox(width: 8),
-                          const Text(
-                            'Telah Ditebus & Selesai',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF059669), fontWeight: FontWeight.w600),
+                          Text(
+                            isFixLelang ? 'Masuk Raja Second' : 'Telah Ditebus & Selesai',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isFixLelang ? const Color(0xFF9F1239) : const Color(0xFF059669),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),

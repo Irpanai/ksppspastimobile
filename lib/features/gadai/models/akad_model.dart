@@ -6,6 +6,8 @@ class AkadSummaryModel {
   final int totalUjrahAktif;
   final int countAll;
   final int countAktif;
+  final int countLelang;
+  final int countFixLelang;
   final int countSelesai;
 
   const AkadSummaryModel({
@@ -14,6 +16,8 @@ class AkadSummaryModel {
     this.totalUjrahAktif = 0,
     this.countAll = 0,
     this.countAktif = 0,
+    this.countLelang = 0,
+    this.countFixLelang = 0,
     this.countSelesai = 0,
   });
 
@@ -24,6 +28,8 @@ class AkadSummaryModel {
       totalUjrahAktif: _parseInt(json['total_ujrah_aktif']),
       countAll: _parseInt(json['count_all']),
       countAktif: _parseInt(json['count_aktif']),
+      countLelang: _parseInt(json['count_lelang']),
+      countFixLelang: _parseInt(json['count_fix_lelang']),
       countSelesai: _parseInt(json['count_selesai']),
     );
   }
@@ -46,10 +52,14 @@ class AkadModel {
   final int nilaiTaksiran;
   final int uangPinjaman;
   final int ujrahBulanan;
+  final int biayaPerpanjangan;
+  final int nominalPelunasan;
   final String tglAkadLabel;
+  final DateTime? tglJatuhTempo;
   final String jatuhTempoLabel;
   final String lokasiPenyimpanan;
   final String status;
+  final String statusKategori;
   final String statusLabel;
   final String? keterangan;
 
@@ -63,15 +73,19 @@ class AkadModel {
     required this.nilaiTaksiran,
     required this.uangPinjaman,
     required this.ujrahBulanan,
+    this.biayaPerpanjangan = 0,
+    this.nominalPelunasan = 0,
     required this.tglAkadLabel,
+    this.tglJatuhTempo,
     required this.jatuhTempoLabel,
     required this.lokasiPenyimpanan,
     required this.status,
+    this.statusKategori = 'aktif',
     required this.statusLabel,
     this.keterangan,
   });
 
-  bool get isAktif => status.toLowerCase() == 'aktif';
+  bool get isAktif => statusKategori == 'aktif' || statusKategori == 'lelang';
 
   IconData get iconData {
     final kat = kategoriBarang.toLowerCase();
@@ -108,10 +122,20 @@ class AkadModel {
       nilaiTaksiran: AkadSummaryModel._parseInt(json['nilai_taksiran']),
       uangPinjaman: AkadSummaryModel._parseInt(json['uang_pinjaman']),
       ujrahBulanan: AkadSummaryModel._parseInt(json['ujrah_bulanan']),
+      biayaPerpanjangan: json['biaya_perpanjangan'] != null
+          ? AkadSummaryModel._parseInt(json['biaya_perpanjangan'])
+          : AkadSummaryModel._parseInt(json['ujrah_bulanan']),
+      nominalPelunasan: json['nominal_pelunasan'] != null
+          ? AkadSummaryModel._parseInt(json['nominal_pelunasan'])
+          : AkadSummaryModel._parseInt(json['uang_pinjaman']),
       tglAkadLabel: (json['tgl_akad_label'] ?? json['tgl_akad'] ?? '-').toString(),
+      tglJatuhTempo: json['tgl_jatuh_tempo'] != null
+          ? DateTime.tryParse(json['tgl_jatuh_tempo'].toString())
+          : null,
       jatuhTempoLabel: (json['jatuh_tempo_label'] ?? json['tgl_jatuh_tempo'] ?? '-').toString(),
       lokasiPenyimpanan: (json['lokasi_penyimpanan'] ?? '-').toString(),
       status: rawStatus,
+      statusKategori: (json['status_kategori'] ?? (rawStatus == 'aktif' ? 'aktif' : 'selesai')).toString().toLowerCase(),
       statusLabel: (json['status_label'] ?? (rawStatus == 'aktif' ? 'Aktif' : 'Selesai')).toString(),
       keterangan: json['keterangan']?.toString(),
     );
