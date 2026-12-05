@@ -581,6 +581,9 @@ class _TopUpScreenState extends State<TopUpScreen> {
     } else if (_selectedType == 'pembukaan_sijaka') {
       activeBalance = dashboard?.saldoSijaka ?? 0;
       label = 'Total Modal Sijaka Aktif';
+    } else if (_selectedType == 'simpanan_karyawan') {
+      activeBalance = dashboard?.saldoKaryawan ?? 0;
+      label = 'Saldo Simpanan Karyawan';
     } else {
       activeBalance = dashboard?.saldoSukarela ?? 0;
       label = 'Saldo Sirela (Sukarela)';
@@ -1227,14 +1230,17 @@ class _TopUpScreenState extends State<TopUpScreen> {
     );
   }
 
-  // --- 1. SIMPANAN SUKARELA (SIRELA) SECTION ---
+  // --- 1. SIMPANAN SUKARELA (SIRELA) & KARYAWAN SECTION ---
   Widget _buildSukarelaSection() {
+    final isKaryawanType = _selectedType == 'simpanan_karyawan';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildInfoCard(
-          title: 'Ketentuan Sirela (Simpanan Sukarela)',
-          desc: 'Bebas disetor dan ditarik kapan saja tanpa bunga/bagi hasil. Saldo dapat ditarik sewaktu-waktu sesuai kebutuhan.',
+          title: isKaryawanType ? 'Ketentuan Simpanan Karyawan' : 'Ketentuan Sirela (Simpanan Sukarela)',
+          desc: isKaryawanType
+              ? 'Simpanan khusus Anggota Karyawan KSPPS PASTI. Saldo dapat dipantau dan ditarik sewaktu-waktu sesuai ketentuan.'
+              : 'Bebas disetor dan ditarik kapan saja tanpa bunga/bagi hasil. Saldo dapat ditarik sewaktu-waktu sesuai kebutuhan.',
           icon: Icons.info_outline_rounded,
           iconColor: const Color(0xFF2563EB),
           bgColor: const Color(0xFFEFF6FF),
@@ -2476,9 +2482,11 @@ class _TopUpScreenState extends State<TopUpScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Nominal Setoran Sukarela',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+        Text(
+          _selectedType == 'simpanan_karyawan'
+              ? 'Nominal Setoran Simpanan Karyawan'
+              : 'Nominal Setoran Sukarela',
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
         ),
         const SizedBox(height: 12),
         Container(
