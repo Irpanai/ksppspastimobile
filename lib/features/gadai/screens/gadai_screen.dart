@@ -116,10 +116,10 @@ class _GadaiScreenState extends State<GadaiScreen> {
                         'Prinsip Gadai Syariah (Rahn)',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
                       ),
-                      Text(
-                        'Sesuai Fatwa DSN-MUI No. 25/DSN-MUI/III/2002',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-                      ),
+                      // Text(
+                      //   'Sesuai Fatwa DSN-MUI No. 25/DSN-MUI/III/2002',
+                      //   style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                      // ),
                     ],
                   ),
                 ),
@@ -127,7 +127,9 @@ class _GadaiScreenState extends State<GadaiScreen> {
             ),
             const SizedBox(height: 18),
             const Text(
-              '1. Akad Rahn (Jaminan)\nBarang yang Anda jaminkan (Marhun) tetap menjadi milik sah nasabah. Koperasi memegang fisik barang semata-mata sebagai jaminan atas pinjaman (Marhun Bih).\n\n2. Akad Ijarah (Biaya Pemeliharaan)\nKSPPS PASTI tidak mengenakan bunga (bebas riba). Biaya yang timbul hanyalah biaya jasa penyimpanan, keamanan, dan asuransi pemeliharaan barang berdasarkan taksiran barang, bukan berdasar jumlah pinjaman.\n\n3. Perlindungan & Asuransi Marhun\nBarang jaminan Anda disimpan di ruang khazanah brankas tahan api serta dilindungi asuransi syariah penuh.',
+                  // '1. Akad Qardh\nPinjaman yang diberikan kepada anggota berdasarkan prinsip tolong-menolong. Anggota berkewajiban mengembalikan dana pinjaman sebesar pokok yang diterima sesuai jangka waktu dan kesepakatan bersama. KSPPS PASTI tidak mengenakan bunga maupun tambahan yang disyaratkan atas pinjaman.',
+              '1.  Akad Qardh\nPinjaman yang diberikan kepada anggota berdasarkan prinsip tolong-menolong. Anggota berkewajiban mengembalikan dana pinjaman sebesar pokok yang diterima sesuai jangka waktu dan kesepakatan bersama. KSPPS PASTI tidak mengenakan bunga maupun tambahan yang disyaratkan atas pinjaman.\n\n2. Akad Ijarah (Biaya Pemeliharaan)\nKSPPS PASTI tidak mengenakan bunga (bebas riba). Biaya yang timbul hanyalah biaya jasa penyimpanan, keamanan, dan asuransi pemeliharaan barang berdasarkan taksiran barang, bukan berdasar jumlah pinjaman.',
+              // '1. Akad Rahn (Jaminan)\nBarang yang Anda jaminkan (Marhun) tetap menjadi milik sah nasabah. Koperasi memegang fisik barang semata-mata sebagai jaminan atas pinjaman (Marhun Bih).\n\n2. Akad Ijarah (Biaya Pemeliharaan)\nKSPPS PASTI tidak mengenakan bunga (bebas riba). Biaya yang timbul hanyalah biaya jasa penyimpanan, keamanan, dan asuransi pemeliharaan barang berdasarkan taksiran barang, bukan berdasar jumlah pinjaman.\n\n3. Perlindungan & Asuransi Marhun\nBarang jaminan Anda disimpan di ruang khazanah brankas tahan api serta dilindungi asuransi syariah penuh.',
               style: TextStyle(fontSize: 13, color: Color(0xFF334155), height: 1.5),
             ),
             const SizedBox(height: 24),
@@ -431,7 +433,7 @@ class _GadaiScreenState extends State<GadaiScreen> {
               const SizedBox(height: 6),
               TextField(
                 decoration: InputDecoration(
-                  hintText: 'Contoh: Kalung Emas 10 Gram / BPKB Vario 2021',
+                  hintText: 'Contoh: Iphone 16',
                   hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
                   filled: true,
                   fillColor: const Color(0xFFF8FAFC),
@@ -490,8 +492,8 @@ class _GadaiScreenState extends State<GadaiScreen> {
   Widget _buildCategorySelect() {
     return Row(
       children: [
-        _buildCatItem(Icons.diamond_outlined, 'Emas / Logam', true),
-        const SizedBox(width: 8),
+        // _buildCatItem(Icons.diamond_outlined, 'Emas / Logam', true),
+        // const SizedBox(width: 8),
         _buildCatItem(Icons.two_wheeler_outlined, 'BPKB Kendaraan', false),
         const SizedBox(width: 8),
         _buildCatItem(Icons.laptop_mac_outlined, 'Elektronik', false),
@@ -637,17 +639,17 @@ class _GadaiScreenState extends State<GadaiScreen> {
                                       color: Colors.white.withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(20),
                                     ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.verified_rounded, size: 14, color: Colors.white),
-                                        SizedBox(width: 5),
-                                        Text(
-                                          'Fatwa DSN-MUI Bebas Riba',
-                                          style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                                        ),
-                                      ],
-                                    ),
+                                    // child: const Row(
+                                    //   mainAxisSize: MainAxisSize.min,
+                                    //   children: [
+                                    //     Icon(Icons.verified_rounded, size: 14, color: Colors.white),
+                                    //     SizedBox(width: 5),
+                                    //     Text(
+                                    //       'Fatwa DSN-MUI Bebas Riba',
+                                    //       style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                    //     ),
+                                    //   ],
+                                    // ),
                                   ),
                                   Container(
                                     padding: const EdgeInsets.all(8),
@@ -918,53 +920,53 @@ class _GadaiScreenState extends State<GadaiScreen> {
                   const SizedBox(height: 14),
 
                   // 5. Syariah Security Guarantee Card
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.02),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFECFDF5),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(Icons.lock_outline_rounded, color: Color(0xFF047857), size: 22),
-                          ),
-                          const SizedBox(width: 14),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Amanah & Terlindungi Asuransi',
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  'Barang jaminan Anda tersimpan di brankas berstandar perbankan syariah dengan asuransi penuh.',
-                                  style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B), height: 1.35),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  // Padding(
+                  //   padding: const EdgeInsets.symmetric(horizontal: 20),
+                  //   child: Container(
+                  //     padding: const EdgeInsets.all(16),
+                  //     decoration: BoxDecoration(
+                  //       color: Colors.white,
+                  //       borderRadius: BorderRadius.circular(16),
+                  //       border: Border.all(color: const Color(0xFFE2E8F0)),
+                  //       boxShadow: [
+                  //         BoxShadow(
+                  //           color: Colors.black.withValues(alpha: 0.02),
+                  //           blurRadius: 8,
+                  //           offset: const Offset(0, 2),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //     child: Row(
+                  //       children: [
+                  //         Container(
+                  //           padding: const EdgeInsets.all(10),
+                  //           decoration: BoxDecoration(
+                  //             color: const Color(0xFFECFDF5),
+                  //             borderRadius: BorderRadius.circular(12),
+                  //           ),
+                  //           child: const Icon(Icons.lock_outline_rounded, color: Color(0xFF047857), size: 22),
+                  //         ),
+                  //         const SizedBox(width: 14),
+                  //         // const Expanded(
+                  //         //   child: Column(
+                  //         //     crossAxisAlignment: CrossAxisAlignment.start,
+                  //         //     children: [
+                  //         //       Text(
+                  //         //         'Amanah & Terlindungi Asuransi',
+                  //         //         style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                  //         //       ),
+                  //         //       SizedBox(height: 2),
+                  //         //       Text(
+                  //         //         'Barang jaminan Anda tersimpan di brankas berstandar perbankan syariah dengan asuransi penuh.',
+                  //         //         style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B), height: 1.35),
+                  //         //       ),
+                  //         //     ],
+                  //         //   ),
+                  //         // ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
 
                   const SizedBox(height: 30),
                 ],

@@ -62,12 +62,13 @@ Karena nasabah bisa mendaftar dari **Intirasolusi Panel (FO)** maupun dari **Mob
 2. **KSPPS PASTI → Intirasolusi:**
    - Dipicu saat anggota mendaftar atau memperbarui profil lewat Mobile Si Hijau (`Api/AuthController`, `MemberProfileController`) atau web KSPPS (`AnggotaController`), maupun melalui tombol **Sinkronisasi Manual**.
    - Jika NIK **belum ada** di Intirasolusi: membuat `User` (role `customer`) + `Customer` baru di Intirasolusi berdasarkan NIK dan cabang (`cabangs.external_id` / `code`).
-   - **Aturan Resolusi Konflik (Intirasolusi sebagai *Master*):**
-     - Jika ditemukan **NIK sama tetapi email atau data lainnya berbeda**, **data dari Intirasolusi menjadi acuan utama (menang)** dan menimpa biodata/email di KSPPS PASTI (baik saat auto-sync dari Intirasolusi maupun saat klik tombol sinkronisasi).
-     - Penimpaan profil di KSPPS PASTI **hanya memperbarui biodata, email, dan cabang**; kolom koperasi inti (`no_anggota`, `status`, dan `simpananBalance`) wajib tetap dipertahankan.
-     - Sebelum mengganti `users.email` di KSPPS PASTI, lakukan pengecekan apakah email baru tersebut tidak sedang dipakai oleh akun dengan NIK lain agar terhindar dari *SQL unique constraint error*.
+   - **Aturan Resolusi Konflik (*Last-Write-Wins* untuk Perubahan Harian):**
+     - Jika terjadi perubahan data nasabah dari **Mobile Si Hijau / Web KSPPS**, data di **Intirasolusi** juga ikut diperbarui (nama, email jika tidak bentrok NIK lain, biodata, wilayah, cabang, rekening bank, serta **foto profil**), tanpa mengubah `nik`, `code`, maupun riwayat transaksi gadai.
+     - Sebaliknya, perubahan dari **Intirasolusi** juga memperbarui biodata, email, cabang, rekening bank, dan **foto profil** di KSPPS PASTI (kolom koperasi inti `no_anggota`, `status`, dan `simpananBalance` tetap dipertahankan).
+     - Sebelum mengganti `users.email` di kedua sistem, lakukan pengecekan apakah email baru tersebut tidak sedang dipakai oleh akun dengan NIK lain agar terhindar dari *SQL unique constraint error*.
 3. **Penanganan File Foto:**
-   - Sinkronisasi data nasabah/anggota maupun FO **hanya mentransfer data teks, wilayah, dan cabang**. File gambar (`foto_wajah`/`foto_ktp` ↔ `selfie_photo`/`ktp_photo`) **tidak disalin** antar-server.
+   - **Foto Profil (`profile_photo`):** Disinkronkan dua arah antara Intirasolusi (`profile_photos`) dan KSPPS PASTI (`users.profile_photo_path`).
+   - **Foto KTP / Selfie KTP (`foto_ktp`/`selfie_photo`):** Tidak disalin antar-server untuk menghemat penyimpanan dan menjaga privasi.
 4. **Anti Infinite Loop (*Ping-Pong Prevention*):**
    - Endpoint penerima internal (`/api/internal/...`) di kedua sistem **dilarang keras memicu webhook keluar kembali**. Outbound sync hanya dipicu dari aksi UI/Mobile aplikasi asal, atau menyertakan flag/context `withoutIntegrationSync`.
 

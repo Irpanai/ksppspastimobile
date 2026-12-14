@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../../features/gadai/screens/gadai_screen.dart';
 import '../../features/history/screens/transaction_history_screen.dart';
 import '../../features/notification/screens/notification_screen.dart';
 import '../../features/payment/screens/top_up_screen.dart';
@@ -356,7 +357,8 @@ class FirebaseNotificationService {
       channel.name,
       channelDescription: channel.description,
       importance: channel.importance,
-      priority: type == 'tunggakan' ? Priority.max : Priority.high,
+      priority:
+          (type == 'tunggakan' || type == 'akad_japo') ? Priority.max : Priority.high,
       icon: '@mipmap/ic_launcher',
       styleInformation: BigTextStyleInformation(body),
     );
@@ -382,6 +384,7 @@ class FirebaseNotificationService {
   AndroidNotificationChannel _resolveChannel(String type) {
     switch (type) {
       case 'tunggakan':
+      case 'akad_japo':
         return _androidChannels[0];
       case 'promo':
         return _androidChannels[1];
@@ -424,6 +427,13 @@ class FirebaseNotificationService {
       case 'sijaka':
         navigator.push(
           MaterialPageRoute(builder: (_) => const SijakaPortfolioScreen()),
+        );
+        break;
+      case 'akad_japo':
+        navigator.push(
+          MaterialPageRoute(
+            builder: (_) => const GadaiScreen(showBackButton: true),
+          ),
         );
         break;
       case 'tunggakan':

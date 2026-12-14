@@ -89,24 +89,47 @@ class AkadModel {
 
   IconData get iconData {
     final kat = kategoriBarang.toLowerCase();
-    if (kat.contains('emas') || kat.contains('logam') || kat.contains('perhiasan')) {
-      return Icons.diamond_outlined;
+    if (kat.contains('android') ||
+        kat.contains('hp') ||
+        kat.contains('tablet') ||
+        kat.contains('iphone')) {
+      return Icons.smartphone_outlined;
     }
-    if (kat.contains('kendaraan') || kat.contains('bpkb') || kat.contains('motor') || kat.contains('mobil')) {
-      return Icons.two_wheeler_outlined;
-    }
-    if (kat.contains('elektronik') || kat.contains('laptop') || kat.contains('gadget') || kat.contains('hp')) {
+    if (kat.contains('laptop')) {
       return Icons.laptop_mac_outlined;
     }
-    return Icons.verified_user_outlined;
+    if (kat.contains('kamera')) {
+      return Icons.camera_alt_outlined;
+    }
+    if (kat.contains('mobil')) {
+      return Icons.directions_car_outlined;
+    }
+    if (kat.contains('sepeda listrik')) {
+      return Icons.electric_bike_outlined;
+    }
+    if (kat.contains('kendaraan') || kat.contains('motor') || kat.contains('bpkb')) {
+      return Icons.two_wheeler_outlined;
+    }
+    if (kat.contains('projector') || kat.contains('proyektor')) {
+      return Icons.videocam_outlined;
+    }
+    if (RegExp(r'\bps\b').hasMatch(kat) || kat.contains('playstation')) {
+      return Icons.sports_esports_outlined;
+    }
+    if (kat.contains('smartwatch')) {
+      return Icons.watch_outlined;
+    }
+    if (kat.contains('speaker')) {
+      return Icons.speaker_outlined;
+    }
+    if (RegExp(r'\btv\b').hasMatch(kat) || kat.contains('televisi')) {
+      return Icons.tv_outlined;
+    }
+    return Icons.category_outlined;
   }
 
   Color get colorTheme {
     if (!isAktif) return const Color(0xFF64748B);
-    final kat = kategoriBarang.toLowerCase();
-    if (kat.contains('emas') || kat.contains('logam')) {
-      return const Color(0xFFD97706);
-    }
     return const Color(0xFF047857);
   }
 
