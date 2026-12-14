@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -488,14 +490,24 @@ class _CabangMapModalState extends State<CabangMapModal> {
             message: '${nearest.name} (${nearest.formattedDistance})',
           );
         }
+      } else if (mounted) {
+        AppDialog.showWarning(
+          context,
+          title: 'Cabang Belum Tersedia',
+          message:
+              'Lokasi Anda berhasil dideteksi, namun belum ada kantor cabang yang terpetakan di sistem.',
+        );
       }
     } catch (e) {
       debugPrint('[CabangMapModal] Error mencari lokasi terdekat: $e');
       if (mounted) {
+        final isTimeout = e is TimeoutException;
         AppDialog.showError(
           context,
           title: 'Gagal Mendeteksi Lokasi',
-          message: 'Tidak dapat menemukan lokasi Anda saat ini: ${e.toString()}',
+          message: isTimeout
+              ? 'Waktu pencarian lokasi habis. Pastikan GPS aktif dan sinyal lokasi stabil, lalu coba lagi.'
+              : 'Tidak dapat mendeteksi lokasi Anda saat ini. Pastikan GPS aktif dan coba lagi.',
         );
       }
     } finally {
@@ -608,7 +620,16 @@ class _CabangMapModalState extends State<CabangMapModal> {
       } else {
         await launchUrl(url);
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[CabangMapModal] Error membuka maps: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka aplikasi peta di perangkat ini.'),
+          ),
+        );
+      }
+    }
   }
 
   /// Membuka chat WhatsApp langsung ke Customer Service Cabang
@@ -644,7 +665,16 @@ class _CabangMapModalState extends State<CabangMapModal> {
     final telUrl = Uri.parse('tel:${cabang.phone!.replaceAll(RegExp(r'[^0-9+]'), '')}');
     try {
       await launchUrl(telUrl);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[CabangMapModal] Error membuka dialer: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka aplikasi telepon di perangkat ini.'),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -719,9 +749,11 @@ class _CabangMapModalState extends State<CabangMapModal> {
                           ),
                         ),
                         Text(
-                          isSelectionMode
-                              ? '${_filteredCabangs.length} kantor cabang terpetakan • Ketuk pin untuk memilih'
-                              : '${_filteredCabangs.length} kantor cabang terpetakan • Ketuk pin untuk kontak & rute',
+                          _allValidCabangs.isEmpty
+                              ? 'Belum ada kantor cabang yang terpetakan'
+                              : isSelectionMode
+                                  ? '${_filteredCabangs.length} kantor cabang terpetakan • Ketuk pin untuk memilih'
+                                  : '${_filteredCabangs.length} kantor cabang terpetakan • Ketuk pin untuk kontak & rute',
                           style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
                         ),
                       ],
@@ -1195,7 +1227,7 @@ class _CabangMapModalState extends State<CabangMapModal> {
                     ),
                   ),
 
-                  // Overlay Jika Tidak Ada Cabang yang Cocok
+                  // Overlay Jika Tidak Ada Cabang yang Tersedia / Cocok
                   if (_filteredCabangs.isEmpty)
                     Center(
                       child: Container(
@@ -1215,11 +1247,20 @@ class _CabangMapModalState extends State<CabangMapModal> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.search_off_rounded, size: 44, color: Colors.grey.shade400),
+                            Icon(
+                              _allValidCabangs.isEmpty
+                                  ? Icons.location_off_rounded
+                                  : Icons.search_off_rounded,
+                              size: 44,
+                              color: Colors.grey.shade400,
+                            ),
                             const SizedBox(height: 10),
-                            const Text(
-                              'Kantor Cabang Tidak Ditemukan',
-                              style: TextStyle(
+                            Text(
+                              _allValidCabangs.isEmpty
+                                  ? 'Belum Ada Kantor Cabang Terdaftar'
+                                  : 'Kantor Cabang Tidak Ditemukan',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF1E293B),
@@ -1227,20 +1268,36 @@ class _CabangMapModalState extends State<CabangMapModal> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Tidak ada cabang yang cocok dengan kata kunci atau filter provinsi ini.',
+                              _allValidCabangs.isEmpty
+                                  ? 'Data lokasi kantor cabang belum tersedia di sistem saat ini.'
+                                  : 'Tidak ada cabang yang cocok dengan kata kunci atau filter provinsi ini.',
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                             ),
                             const SizedBox(height: 14),
                             ElevatedButton.icon(
                               onPressed: () {
-                                _searchController.clear();
-                                _searchQuery = '';
-                                _selectedProvince = 'Semua';
-                                _applyFilter();
+                                if (_allValidCabangs.isEmpty) {
+                                  Navigator.pop(context);
+                                } else {
+                                  FocusScope.of(context).unfocus();
+                                  _searchController.clear();
+                                  _searchQuery = '';
+                                  _selectedProvince = 'Semua';
+                                  _applyFilter();
+                                }
                               },
-                              icon: const Icon(Icons.refresh_rounded, size: 16),
-                              label: const Text('Tampilkan Semua Cabang'),
+                              icon: Icon(
+                                _allValidCabangs.isEmpty
+                                    ? Icons.close_rounded
+                                    : Icons.refresh_rounded,
+                                size: 16,
+                              ),
+                              label: Text(
+                                _allValidCabangs.isEmpty
+                                    ? 'Tutup'
+                                    : 'Tampilkan Semua Cabang',
+                              ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primaryColor,
                                 foregroundColor: Colors.white,

@@ -13,6 +13,8 @@ class CabangLocationBanner extends StatefulWidget {
 
 class _CabangLocationBannerState extends State<CabangLocationBanner> {
   bool _isLoading = false;
+  bool _isLoadingCount = true;
+  bool _hasLoadError = false;
   int? _branchCount;
 
   @override
@@ -22,14 +24,29 @@ class _CabangLocationBannerState extends State<CabangLocationBanner> {
   }
 
   Future<void> _loadBranchCount() async {
+    if (mounted) {
+      setState(() {
+        _isLoadingCount = true;
+        _hasLoadError = false;
+      });
+    }
     try {
       final allCabangs = await CabangService.getAllCabangs();
-      if (mounted && allCabangs.isNotEmpty) {
+      if (mounted) {
         setState(() {
           _branchCount = allCabangs.length;
+          _isLoadingCount = false;
+          _hasLoadError = false;
         });
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isLoadingCount = false;
+          _hasLoadError = true;
+        });
+      }
+    }
   }
 
   Future<void> _openBranchMap(BuildContext context) async {
@@ -60,6 +77,12 @@ class _CabangLocationBannerState extends State<CabangLocationBanner> {
 
       if (!context.mounted) return;
 
+      setState(() {
+        _branchCount = allCabangs.length;
+        _isLoadingCount = false;
+        _hasLoadError = false;
+      });
+
       CabangMapModal.show(
         context: context,
         allCabangs: allCabangs,
@@ -68,6 +91,19 @@ class _CabangLocationBannerState extends State<CabangLocationBanner> {
       );
     } catch (e) {
       debugPrint('[CabangLocationBanner] Error opening map: $e');
+      if (mounted) {
+        setState(() {
+          _isLoadingCount = false;
+          _hasLoadError = true;
+        });
+      }
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gagal memuat data cabang. Periksa koneksi dan coba lagi.'),
+          ),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -153,33 +189,59 @@ class _CabangLocationBannerState extends State<CabangLocationBanner> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: primaryColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              _branchCount != null ? '$_branchCount Cabang' : '107 Cabang',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: secondaryColor,
-                              ),
-                            ),
+                          Builder(
+                            builder: (_) {
+                              final String badgeText;
+                              final Color badgeBg;
+                              final Color badgeFg;
+
+                              if (_isLoadingCount) {
+                                badgeText = 'Memuat...';
+                                badgeBg = primaryColor.withValues(alpha: 0.12);
+                                badgeFg = secondaryColor;
+                              } else if (_hasLoadError) {
+                                badgeText = 'Gagal memuat';
+                                badgeBg = const Color(0xFFFEE2E2);
+                                badgeFg = const Color(0xFFDC2626);
+                              } else if ((_branchCount ?? 0) == 0) {
+                                badgeText = 'Belum tersedia';
+                                badgeBg = const Color(0xFFF1F5F9);
+                                badgeFg = const Color(0xFF64748B);
+                              } else {
+                                badgeText = '$_branchCount Cabang';
+                                badgeBg = primaryColor.withValues(alpha: 0.12);
+                                badgeFg = secondaryColor;
+                              }
+
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: badgeBg,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  badgeText,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: badgeFg,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Peta lokasi & rute CS',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: Colors.grey.shade600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
+                          // Expanded(
+                          //   child: Text(
+                          //     'Peta lokasi',
+                          //     style: TextStyle(
+                          //       fontSize: 11.5,
+                          //       color: Colors.grey.shade600,
+                          //     ),
+                          //     maxLines: 1,
+                          //     overflow: TextOverflow.ellipsis,
+                          //   ),
+                          // ),
                         ],
                       ),
                     ],

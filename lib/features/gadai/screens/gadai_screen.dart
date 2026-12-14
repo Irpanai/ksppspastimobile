@@ -128,7 +128,7 @@ class _GadaiScreenState extends State<GadaiScreen> {
             const SizedBox(height: 18),
             const Text(
                   // '1. Akad Qardh\nPinjaman yang diberikan kepada anggota berdasarkan prinsip tolong-menolong. Anggota berkewajiban mengembalikan dana pinjaman sebesar pokok yang diterima sesuai jangka waktu dan kesepakatan bersama. KSPPS PASTI tidak mengenakan bunga maupun tambahan yang disyaratkan atas pinjaman.',
-              '1.  Akad Qardh\nPinjaman yang diberikan kepada anggota berdasarkan prinsip tolong-menolong. Anggota berkewajiban mengembalikan dana pinjaman sebesar pokok yang diterima sesuai jangka waktu dan kesepakatan bersama. KSPPS PASTI tidak mengenakan bunga maupun tambahan yang disyaratkan atas pinjaman.\n\n2. Akad Ijarah (Biaya Pemeliharaan)\nKSPPS PASTI tidak mengenakan bunga (bebas riba). Biaya yang timbul hanyalah biaya jasa penyimpanan, keamanan, dan asuransi pemeliharaan barang berdasarkan taksiran barang, bukan berdasar jumlah pinjaman.',
+              '1.  Akad Qardh\nPinjaman yang diberikan kepada anggota berdasarkan prinsip tolong-menolong. Anggota berkewajiban mengembalikan dana pinjaman sebesar pokok yang diterima sesuai jangka waktu dan kesepakatan bersama. KSPPS PASTI tidak mengenakan bunga maupun tambahan yang disyaratkan atas pinjaman.\n\n2. Akad Ijarah (Biaya Pemeliharaan)\nKSPPS PASTI tidak mengenakan bunga. Biaya yang timbul hanyalah biaya jasa penyimpanan, keamanan, dan asuransi pemeliharaan barang berdasarkan taksiran barang, bukan berdasar jumlah pinjaman.',
               // '1. Akad Rahn (Jaminan)\nBarang yang Anda jaminkan (Marhun) tetap menjadi milik sah nasabah. Koperasi memegang fisik barang semata-mata sebagai jaminan atas pinjaman (Marhun Bih).\n\n2. Akad Ijarah (Biaya Pemeliharaan)\nKSPPS PASTI tidak mengenakan bunga (bebas riba). Biaya yang timbul hanyalah biaya jasa penyimpanan, keamanan, dan asuransi pemeliharaan barang berdasarkan taksiran barang, bukan berdasar jumlah pinjaman.\n\n3. Perlindungan & Asuransi Marhun\nBarang jaminan Anda disimpan di ruang khazanah brankas tahan api serta dilindungi asuransi syariah penuh.',
               style: TextStyle(fontSize: 13, color: Color(0xFF334155), height: 1.5),
             ),
@@ -536,15 +536,19 @@ class _GadaiScreenState extends State<GadaiScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: isHighlight ? FontWeight.bold : FontWeight.w600,
-              color: isHighlight ? const Color(0xFF047857) : const Color(0xFF1E293B),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isHighlight ? FontWeight.bold : FontWeight.w600,
+                color: isHighlight ? const Color(0xFF047857) : const Color(0xFF1E293B),
+              ),
             ),
           ),
         ],
@@ -630,37 +634,37 @@ class _GadaiScreenState extends State<GadaiScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // Top Tag: Syariah Compliance
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.2),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    // child: const Row(
-                                    //   mainAxisSize: MainAxisSize.min,
-                                    //   children: [
-                                    //     Icon(Icons.verified_rounded, size: 14, color: Colors.white),
-                                    //     SizedBox(width: 5),
-                                    //     Text(
-                                    //       'Fatwa DSN-MUI Bebas Riba',
-                                    //       style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                                    //     ),
-                                    //   ],
-                                    // ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.15),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(Icons.shield_outlined, color: Colors.white, size: 18),
-                                  ),
-                                ],
-                              ),
+                              // Row(
+                              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              //   children: [
+                              //     // Container(
+                              //     //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              //     //   decoration: BoxDecoration(
+                              //     //     color: Colors.white.withValues(alpha: 0.2),
+                              //     //     borderRadius: BorderRadius.circular(20),
+                              //     //   ),
+                              //     //   child: const Row(
+                              //     //     mainAxisSize: MainAxisSize.min,
+                              //     //     children: [
+                              //     //       Icon(Icons.verified_rounded, size: 14, color: Colors.white),
+                              //     //       SizedBox(width: 5),
+                              //     //       Text(
+                              //     //         'Fatwa DSN-MUI Bebas Riba',
+                              //     //         style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                              //     //       ),
+                              //     //     ],
+                              //     //   ),
+                              //     // ),
+                              //     // Container(
+                              //     //   padding: const EdgeInsets.all(8),
+                              //     //   decoration: BoxDecoration(
+                              //     //     color: Colors.white.withValues(alpha: 0.15),
+                              //     //     shape: BoxShape.circle,
+                              //     //   ),
+                              //     //   child: const Icon(Icons.shield_outlined, color: Colors.white, size: 18),
+                              //     // ),
+                              //   ],
+                              // ),
                               const SizedBox(height: 18),
 
                               // Title & Big Value
