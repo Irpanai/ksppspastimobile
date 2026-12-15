@@ -138,14 +138,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   // ── Alur Kirim Kode OTP Email ──
   Future<void> _handleSendOtp() async {
-    final email = _emailController.text.trim();
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final email = authProvider.user?.email.trim() ?? _emailController.text.trim();
+    if (authProvider.user != null && _emailController.text != email) {
+      _emailController.text = email;
+    }
     if (email.isEmpty || !email.contains('@')) {
       _showError('Silakan masukkan alamat email yang valid.');
       return;
     }
 
     setState(() => _isLoading = true);
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final responseData = await authProvider.requestForgotPasswordOtp(email);
 
     if (!mounted) return;
@@ -163,7 +166,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   // ── Alur Verifikasi Kode OTP Email ──
   Future<void> _handleVerifyOtp() async {
-    final email = _emailController.text.trim();
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final email = authProvider.user?.email.trim() ?? _emailController.text.trim();
     final otp = _otpController.text.trim();
 
     if (otp.length != 6) {
@@ -172,7 +176,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     }
 
     setState(() => _isLoading = true);
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final isValid = await authProvider.verifyResetOtp(email: email, otp: otp);
 
     if (!mounted) return;
@@ -227,8 +230,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     } else {
       // Simpan menggunakan otorisasi Email + OTP
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final targetEmail = authProvider.user?.email.trim() ?? _emailController.text.trim();
       final success = await authProvider.resetPasswordWithOtp(
-        email: _emailController.text.trim(),
+        email: targetEmail,
         otp: _otpController.text.trim(),
         password: newPass,
         passwordConfirmation: confirmPass,
@@ -463,16 +467,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 8),
         TextFormField(
           controller: _emailController,
+          readOnly: authUser != null,
           keyboardType: TextInputType.emailAddress,
+          style: TextStyle(
+            color: authUser != null ? const Color(0xFF475569) : const Color(0xFF1E293B),
+          ),
           decoration: InputDecoration(
             hintText: 'nama@email.com',
             prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF94A3B8)),
+            suffixIcon: authUser != null
+                ? const Icon(Icons.lock_outline_rounded, size: 18, color: Color(0xFF64748B))
+                : null,
+            helperText: authUser != null
+                ? 'Email terkunci sesuai akun yang sedang login.'
+                : null,
+            helperStyle: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: authUser != null ? const Color(0xFFF1F5F9) : Colors.white,
             contentPadding: const EdgeInsets.symmetric(vertical: 16),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF0E7955), width: 1.5)),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: authUser != null ? const Color(0xFFE2E8F0) : const Color(0xFF0E7955),
+                width: authUser != null ? 1 : 1.5,
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 32),
