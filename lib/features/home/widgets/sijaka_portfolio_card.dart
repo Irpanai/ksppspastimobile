@@ -16,6 +16,16 @@ class SijakaPortfolioCard extends StatelessWidget {
 
     final saldoSijaka = ringkasan?.saldoSijaka ?? 0;
     final bilyetAktif = statistiks?.jumlahBilyetSijakaAktif ?? 0;
+    final hasSijaka = saldoSijaka > 0 || bilyetAktif > 0;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    void openSijaka() {
+      if (!MemberActivationGuard.checkAndRequireActivation(context)) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const SijakaPortfolioScreen(showBackButton: true)),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -35,36 +45,95 @@ class SijakaPortfolioCard extends StatelessWidget {
                 ),
               ),
               InkWell(
-                onTap: () {
-                  if (!MemberActivationGuard.checkAndRequireActivation(context)) return;
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SijakaPortfolioScreen(showBackButton: true)),
-                  );
-                },
+                onTap: openSijaka,
                 child: Text(
-                  'Lihat Semua',
+                  hasSijaka ? 'Lihat Semua' : 'Buka Sijaka',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: primaryColor,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                if (!MemberActivationGuard.checkAndRequireActivation(context)) return;
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SijakaPortfolioScreen(showBackButton: true)),
-                );
-              },
-              borderRadius: BorderRadius.circular(24),
+          if (!hasSijaka)
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: openSijaka,
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.grey.shade200, width: 1.0),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(11),
+                        decoration: BoxDecoration(
+                          color: primaryColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          Icons.pie_chart_outline_rounded,
+                          color: primaryColor,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Belum Punya Simpanan Berjangka?',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1E293B),
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Mulai investasi syariah SIJAKA dengan bagi hasil kompetitif.',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.grey.shade600,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: primaryColor,
+                        size: 16,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: openSijaka,
+                borderRadius: BorderRadius.circular(24),
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,

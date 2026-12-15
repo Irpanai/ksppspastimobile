@@ -5,6 +5,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../auth/screens/login_screen.dart';
 import '../models/dashboard_model.dart';
 import '../providers/dashboard_provider.dart';
+import '../widgets/akad_portfolio_card.dart';
 import '../widgets/balance_card.dart';
 import '../widgets/cabang_location_banner.dart';
 import '../widgets/promo_carousel.dart';
@@ -32,6 +33,7 @@ class BerandaScreen extends StatefulWidget {
 }
 
 class _BerandaScreenState extends State<BerandaScreen> {
+  final GlobalKey<AkadPortfolioCardState> _akadCardKey = GlobalKey<AkadPortfolioCardState>();
   String? _lastShownError;
 
   @override
@@ -170,6 +172,8 @@ class _BerandaScreenState extends State<BerandaScreen> {
       context.read<AuthProvider>().fetchProfile(),
       context.read<PromoProvider>().fetchPromos(refresh: true),
       context.read<NotificationProvider>().fetchNotifications(refresh: true),
+      if (_akadCardKey.currentState != null)
+        _akadCardKey.currentState!.refresh(force: true),
     ]);
     if (mounted) {
       final dbData = context.read<DashboardProvider>().dashboardData;
@@ -247,6 +251,8 @@ class _BerandaScreenState extends State<BerandaScreen> {
                       const PromoCarousel(),
                       const SizedBox(height: 24),
                       const SijakaPortfolioCard(),
+                      const SizedBox(height: 24),
+                      AkadPortfolioCard(key: _akadCardKey),
                       const SizedBox(height: 120),
                     ],
                   ),

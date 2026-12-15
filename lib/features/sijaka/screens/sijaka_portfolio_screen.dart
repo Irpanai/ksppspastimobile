@@ -11,6 +11,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../models/sijaka_model.dart';
 import '../providers/sijaka_provider.dart';
 import '../widgets/bukti_transaksi_nisbah_dialog.dart';
+import 'sijaka_submission_screen.dart';
 
 class SijakaPortfolioScreen extends StatefulWidget {
   final bool? showBackButton;
@@ -664,9 +665,32 @@ class _SijakaPortfolioScreenState extends State<SijakaPortfolioScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Anda belum memiliki Simpanan Berjangka (Sijaka) aktif. Klik Ajukan Baru untuk memulai investasi syariah.',
+            'Anda belum memiliki Simpanan Berjangka (Sijaka) aktif. Ajukan sekarang untuk memulai investasi syariah.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SijakaSubmissionScreen()),
+              ).then((_) {
+                if (mounted) _handleRefresh();
+              });
+            },
+            icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+            label: const Text(
+              'Ajukan Sijaka Baru',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              elevation: 0,
+            ),
           ),
         ],
       ),

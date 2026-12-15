@@ -68,6 +68,8 @@ class _CabangMiniMapState extends State<CabangMiniMap> {
               options: MapOptions(
                 initialCenter: branchPos,
                 initialZoom: 15.2,
+                minZoom: 4.0,
+                maxZoom: 18.0,
                 interactionOptions: const InteractionOptions(
                   flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
                 ),
@@ -79,21 +81,24 @@ class _CabangMiniMapState extends State<CabangMiniMap> {
                     urlTemplate:
                         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
                     userAgentPackageName: 'com.ksppspasti.mobile',
-                    maxZoom: 19,
+                    maxZoom: 18,
+                    maxNativeZoom: 18,
                   ),
                   // Overlay Batas Wilayah & Nama Jalan Esri
                   TileLayer(
                     urlTemplate:
                         'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
                     userAgentPackageName: 'com.ksppspasti.mobile',
-                    maxZoom: 19,
+                    maxZoom: 18,
+                    maxNativeZoom: 18,
                   ),
                 ] else ...[
                   // Peta Standar OpenStreetMap
                   TileLayer(
                     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.ksppspasti.mobile',
-                    maxZoom: 19,
+                    maxZoom: 18,
+                    maxNativeZoom: 18,
                   ),
                 ],
                 MarkerLayer(
@@ -988,6 +993,8 @@ class _CabangMapModalState extends State<CabangMapModal> {
                     options: MapOptions(
                       initialCenter: _getInitialCenter(),
                       initialZoom: 13.5,
+                      minZoom: 4.0,
+                      maxZoom: 18.0,
                       interactionOptions: const InteractionOptions(
                         flags: InteractiveFlag.all,
                       ),
@@ -999,21 +1006,24 @@ class _CabangMapModalState extends State<CabangMapModal> {
                           urlTemplate:
                               'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
                           userAgentPackageName: 'com.ksppspasti.mobile',
-                          maxZoom: 19,
+                          maxZoom: 18,
+                          maxNativeZoom: 18,
                         ),
                         // Label Jalan & Batas Kota Transparan Esri
                         TileLayer(
                           urlTemplate:
                               'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
                           userAgentPackageName: 'com.ksppspasti.mobile',
-                          maxZoom: 19,
+                          maxZoom: 18,
+                          maxNativeZoom: 18,
                         ),
                       ] else ...[
                         // Peta Jalan Standar OpenStreetMap
                         TileLayer(
                           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                           userAgentPackageName: 'com.ksppspasti.mobile',
-                          maxZoom: 19,
+                          maxZoom: 18,
+                          maxNativeZoom: 18,
                         ),
                       ],
 
@@ -1204,7 +1214,7 @@ class _CabangMapModalState extends State<CabangMapModal> {
                           foregroundColor: const Color(0xFF1E293B),
                           elevation: 3,
                           onPressed: () {
-                            final z = _mapController.camera.zoom + 1;
+                            final z = (_mapController.camera.zoom + 1).clamp(4.0, 18.0).toDouble();
                             _mapController.move(_mapController.camera.center, z);
                           },
                           child: const Icon(Icons.add_rounded),
@@ -1218,7 +1228,7 @@ class _CabangMapModalState extends State<CabangMapModal> {
                           foregroundColor: const Color(0xFF1E293B),
                           elevation: 3,
                           onPressed: () {
-                            final z = _mapController.camera.zoom - 1;
+                            final z = (_mapController.camera.zoom - 1).clamp(4.0, 18.0).toDouble();
                             _mapController.move(_mapController.camera.center, z);
                           },
                           child: const Icon(Icons.remove_rounded),

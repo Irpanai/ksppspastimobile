@@ -129,18 +129,11 @@ class _CabangLocationBannerState extends State<CabangLocationBanner> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
+              color: Colors.white,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: primaryColor.withValues(alpha: 0.25),
-                width: 1.2,
-              ),
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white,
-                  primaryColor.withValues(alpha: 0.04),
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
+                color: Colors.grey.shade200,
+                width: 1.0,
               ),
             ),
             child: Row(

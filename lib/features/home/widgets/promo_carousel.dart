@@ -44,9 +44,126 @@ class PromoCarousel extends StatelessWidget {
       );
     }
 
-    // Jika tidak ada data dari Web API
+    // Jika tidak ada data dari Web API (error atau memang belum ada promo)
     if (livePromos.isEmpty) {
-      return const SizedBox.shrink();
+      final hasError = promoProvider.errorMessage != null;
+      final primaryColor = Theme.of(context).colorScheme.primary;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Info & Promo Koperasi',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87),
+                ),
+                InkWell(
+                  onTap: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const PromoScreen()));
+                  },
+                  child: Text(
+                    'Lihat Semua',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: primaryColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: hasError ? const Color(0xFFFEF2F2) : Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: hasError ? const Color(0xFFFECACA) : Colors.grey.shade200,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: hasError
+                          ? const Color(0xFFFEE2E2)
+                          : primaryColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      hasError ? Icons.cloud_off_rounded : Icons.campaign_outlined,
+                      color: hasError ? const Color(0xFFDC2626) : primaryColor,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          hasError
+                              ? 'Gagal memuat promo'
+                              : 'Belum ada info atau promo terbaru saat ini',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: hasError ? const Color(0xFF991B1B) : const Color(0xFF1E293B),
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          hasError
+                              ? 'Periksa koneksi internet Anda lalu coba lagi.'
+                              : 'Pantau terus untuk info dan promo terbaru dari KSPPS PASTI.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: hasError ? const Color(0xFFB91C1C) : Colors.grey.shade600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (hasError) ...[
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () => promoProvider.fetchPromos(refresh: true),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFFDC2626),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text(
+                        'Coba Lagi',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
     }
 
     return Column(
