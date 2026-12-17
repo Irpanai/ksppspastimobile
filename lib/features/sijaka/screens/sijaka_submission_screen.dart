@@ -1023,7 +1023,7 @@ class _SijakaSubmissionScreenState extends State<SijakaSubmissionScreen> {
         const SizedBox(height: 20),
         _buildNominalInputSection(),
         const SizedBox(height: 20),
-        _buildSimulationSection(),
+        // _buildSimulationSection(),
       ],
     );
   }
@@ -2222,41 +2222,41 @@ class _SijakaSubmissionScreenState extends State<SijakaSubmissionScreen> {
                             spacing: 6,
                             runSpacing: 4,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xFFDCFCE7) : const Color(0xFFF0FDF4),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: isSelected ? const Color(0xFF86EFAC) : const Color(0xFFBBF7D0),
-                                    width: 0.8,
-                                  ),
-                                ),
-                                child: Text(
-                                  '${product.persenNisbahBulanan}% / bln',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 10.5,
-                                    color: Color(0xFF166534),
-                                  ),
-                                ),
-                              ),
-                              if (product.persenNisbahTotal > 0)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-                                  decoration: BoxDecoration(
-                                    color: isSelected ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    'Total: ${product.persenNisbahTotal}%',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: isSelected ? const Color(0xFF166534) : const Color(0xFF475569),
-                                    ),
-                                  ),
-                                ),
+                              // Container(
+                              //   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                              //   decoration: BoxDecoration(
+                              //     color: isSelected ? const Color(0xFFDCFCE7) : const Color(0xFFF0FDF4),
+                              //     borderRadius: BorderRadius.circular(6),
+                              //     border: Border.all(
+                              //       color: isSelected ? const Color(0xFF86EFAC) : const Color(0xFFBBF7D0),
+                              //       width: 0.8,
+                              //     ),
+                              //   ),
+                              //   // child: Text(
+                              //   //   '${product.persenNisbahBulanan}% / bln',
+                              //   //   style: const TextStyle(
+                              //   //     fontWeight: FontWeight.w700,
+                              //   //     fontSize: 10.5,
+                              //   //     color: Color(0xFF166534),
+                              //   //   ),
+                              //   // ),
+                              // ),
+                              // if (product.persenNisbahTotal > 0)
+                              //   Container(
+                              //     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                              //     decoration: BoxDecoration(
+                              //       color: isSelected ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9),
+                              //       borderRadius: BorderRadius.circular(6),
+                              //     ),
+                              //     child: Text(
+                              //       'Total: ${product.persenNisbahTotal}%',
+                              //       style: TextStyle(
+                              //         fontSize: 10,
+                              //         fontWeight: FontWeight.w700,
+                              //         color: isSelected ? const Color(0xFF166534) : const Color(0xFF475569),
+                              //       ),
+                              //     ),
+                              //   ),
                             ],
                           ),
                           const SizedBox(height: 5),
@@ -2465,180 +2465,180 @@ class _SijakaSubmissionScreenState extends State<SijakaSubmissionScreen> {
     );
   }
 
-  Widget _buildSimulationSection() {
-    final product = _selectedProduct;
-    final tenor = product?.tenorBulan ?? 12;
-    final persenBulanan = product?.persenNisbahBulanan ?? 0;
-    final persenTotal = product?.persenNisbahTotal ?? 0;
+  // Widget _buildSimulationSection() {
+  //   final product = _selectedProduct;
+  //   final tenor = product?.tenorBulan ?? 12;
+  //   final persenBulanan = product?.persenNisbahBulanan ?? 0;
+  //   final persenTotal = product?.persenNisbahTotal ?? 0;
 
-    final estimasiBulanan = (_rawNominal * persenBulanan) / 100;
-    final totalBagiHasil = persenTotal > 0
-        ? (_rawNominal * persenTotal) / 100
-        : estimasiBulanan * tenor;
-    final totalAkhirTenor = _rawNominal + totalBagiHasil;
-    final jatuhTempoDate = _getEstimatedMaturityDate(tenor);
+  //   final estimasiBulanan = (_rawNominal * persenBulanan) / 100;
+  //   final totalBagiHasil = persenTotal > 0
+  //       ? (_rawNominal * persenTotal) / 100
+  //       : estimasiBulanan * tenor;
+  //   final totalAkhirTenor = _rawNominal + totalBagiHasil;
+  //   final jatuhTempoDate = _getEstimatedMaturityDate(tenor);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0F5132), Color(0xFF166534), Color(0xFF14532D)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF166534).withValues(alpha: 0.25),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.auto_graph_rounded,
-                  color: Color(0xFF86EFAC),
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Text(
-                'Simulasi Proyeksi Bagi Hasil',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Estimasi Nisbah / Bulan',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        AppCurrency.format(estimasiBulanan),
-                        style: const TextStyle(
-                          color: Color(0xFF86EFAC),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        '$persenBulanan% / bln',
-                        style: const TextStyle(
-                          color: Colors.white54,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 1,
-                  height: 48,
-                  color: Colors.white24,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Total Bagi Hasil',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        AppCurrency.format(totalBagiHasil),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        '${persenTotal > 0 ? "$persenTotal%" : "${persenBulanan * tenor}%"} total ($tenor bln)',
-                        style: const TextStyle(
-                          color: Colors.white54,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Total Dana di Akhir Tenor:',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              Text(
-                AppCurrency.format(totalAkhirTenor),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Estimasi Jatuh Tempo:',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              Text(
-                AppDateFormatter.formatIndoFull(
-                  DateFormat('yyyy-MM-dd').format(jatuhTempoDate),
-                ),
-                style: const TextStyle(
-                  color: Color(0xFF86EFAC),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  //   return Container(
+  //     width: double.infinity,
+  //     padding: const EdgeInsets.all(22),
+  //     decoration: BoxDecoration(
+  //       gradient: const LinearGradient(
+  //         colors: [Color(0xFF0F5132), Color(0xFF166534), Color(0xFF14532D)],
+  //         begin: Alignment.topLeft,
+  //         end: Alignment.bottomRight,
+  //       ),
+  //       borderRadius: BorderRadius.circular(20),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: const Color(0xFF166534).withValues(alpha: 0.25),
+  //           blurRadius: 18,
+  //           offset: const Offset(0, 8),
+  //         ),
+  //       ],
+  //     ),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Row(
+  //           children: [
+  //             Container(
+  //               padding: const EdgeInsets.all(8),
+  //               decoration: BoxDecoration(
+  //                 color: Colors.white.withValues(alpha: 0.12),
+  //                 borderRadius: BorderRadius.circular(10),
+  //               ),
+  //               child: const Icon(
+  //                 Icons.auto_graph_rounded,
+  //                 color: Color(0xFF86EFAC),
+  //                 size: 20,
+  //               ),
+  //             ),
+  //             const SizedBox(width: 10),
+  //             const Text(
+  //               'Simulasi Proyeksi Bagi Hasil',
+  //               style: TextStyle(
+  //                 color: Colors.white,
+  //                 fontWeight: FontWeight.bold,
+  //                 fontSize: 15,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //         const SizedBox(height: 20),
+  //         Container(
+  //           padding: const EdgeInsets.all(14),
+  //           decoration: BoxDecoration(
+  //             color: Colors.white.withValues(alpha: 0.08),
+  //             borderRadius: BorderRadius.circular(14),
+  //             border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+  //           ),
+  //           child: Row(
+  //             children: [
+  //               Expanded(
+  //                 child: Column(
+  //                   crossAxisAlignment: CrossAxisAlignment.start,
+  //                   children: [
+  //                     const Text(
+  //                       'Estimasi Nisbah / Bulan',
+  //                       style: TextStyle(color: Colors.white70, fontSize: 11),
+  //                     ),
+  //                     const SizedBox(height: 4),
+  //                     Text(
+  //                       AppCurrency.format(estimasiBulanan),
+  //                       style: const TextStyle(
+  //                         color: Color(0xFF86EFAC),
+  //                         fontSize: 16,
+  //                         fontWeight: FontWeight.bold,
+  //                       ),
+  //                     ),
+  //                     Text(
+  //                       '$persenBulanan% / bln',
+  //                       style: const TextStyle(
+  //                         color: Colors.white54,
+  //                         fontSize: 10,
+  //                       ),
+  //                     ),
+  //                   ],
+  //                 ),
+  //               ),
+  //               Container(
+  //                 width: 1,
+  //                 height: 48,
+  //                 color: Colors.white24,
+  //               ),
+  //               const SizedBox(width: 14),
+  //               Expanded(
+  //                 child: Column(
+  //                   crossAxisAlignment: CrossAxisAlignment.start,
+  //                   children: [
+  //                     const Text(
+  //                       'Total Bagi Hasil',
+  //                       style: TextStyle(color: Colors.white70, fontSize: 11),
+  //                     ),
+  //                     const SizedBox(height: 4),
+  //                     Text(
+  //                       AppCurrency.format(totalBagiHasil),
+  //                       style: const TextStyle(
+  //                         color: Colors.white,
+  //                         fontSize: 16,
+  //                         fontWeight: FontWeight.bold,
+  //                       ),
+  //                     ),
+  //                     Text(
+  //                       '${persenTotal > 0 ? "$persenTotal%" : "${persenBulanan * tenor}%"} total ($tenor bln)',
+  //                       style: const TextStyle(
+  //                         color: Colors.white54,
+  //                         fontSize: 10,
+  //                       ),
+  //                     ),
+  //                   ],
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //         const SizedBox(height: 16),
+  //         Row(
+  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //           children: [
+  //             const Text(
+  //               'Total Dana di Akhir Tenor:',
+  //               style: TextStyle(color: Colors.white70, fontSize: 12),
+  //             ),
+  //             Text(
+  //               AppCurrency.format(totalAkhirTenor),
+  //               style: const TextStyle(
+  //                 color: Colors.white,
+  //                 fontWeight: FontWeight.bold,
+  //                 fontSize: 15,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //         const SizedBox(height: 8),
+  //         Row(
+  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //           children: [
+  //             const Text(
+  //               'Estimasi Jatuh Tempo:',
+  //               style: TextStyle(color: Colors.white70, fontSize: 12),
+  //             ),
+  //             Text(
+  //               AppDateFormatter.formatIndoFull(
+  //                 DateFormat('yyyy-MM-dd').format(jatuhTempoDate),
+  //               ),
+  //               style: const TextStyle(
+  //                 color: Color(0xFF86EFAC),
+  //                 fontWeight: FontWeight.w600,
+  //                 fontSize: 12,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildMetodeBagiHasilSection() {
     return _buildSectionCard(
