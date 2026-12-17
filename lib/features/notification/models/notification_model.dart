@@ -86,6 +86,8 @@ class NotificationModel {
         return Icons.account_balance_wallet_rounded;
       case 'tunggakan':
         return Icons.warning_amber_rounded;
+      case 'akad_japo':
+        return Icons.event_available_rounded;
       case 'payment':
         return Icons.receipt_long_rounded;
       case 'sijaka':
@@ -106,6 +108,8 @@ class NotificationModel {
         return const Color(0xFF0E7955); // KSPPS Green
       case 'tunggakan':
         return const Color(0xFFDC2626); // Crimson red
+      case 'akad_japo':
+        return const Color(0xFFEA580C); // Deep orange
       case 'payment':
         return const Color(0xFF0284C7); // Sky blue
       case 'sijaka':
@@ -130,6 +134,8 @@ class NotificationModel {
         return 'Simpanan Pokok';
       case 'tunggakan':
         return 'Tunggakan';
+      case 'akad_japo':
+        return 'Jatuh Tempo';
       case 'payment':
         return 'Transaksi';
       case 'sijaka':

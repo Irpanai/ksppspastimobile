@@ -4,6 +4,7 @@ import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/premium_header.dart';
 import '../../../shared/widgets/app_skeleton.dart';
 import '../../../shared/widgets/rich_article_viewer.dart';
+import '../../gadai/screens/gadai_screen.dart';
 import '../../history/screens/transaction_history_screen.dart';
 import '../../home/widgets/wajib_simpanan_modal_dialog.dart';
 import '../../promo/screens/promo_screen.dart';
@@ -179,6 +180,33 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     },
                   ),
                 )
+              else if (notif.type == 'akad_japo')
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      elevation: 0,
+                    ),
+                    icon: const Icon(Icons.verified_user_outlined, size: 20),
+                    label: const Text(
+                      'Lihat Akad Gadai',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const GadaiScreen(showBackButton: true),
+                        ),
+                      );
+                    },
+                  ),
+                )
               else if (notif.type == 'promo')
                 SizedBox(
                   width: double.infinity,
@@ -334,6 +362,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       {'key': 'account', 'label': 'Aktivasi & Akun'},
       {'key': 'pokok', 'label': 'Simpanan Pokok'},
       {'key': 'tunggakan', 'label': 'Tunggakan'},
+      {'key': 'akad_japo', 'label': 'Jatuh Tempo'},
       {'key': 'payment', 'label': 'Transaksi'},
       {'key': 'promo', 'label': 'Promo'},
       {'key': 'system', 'label': 'Keamanan'},
