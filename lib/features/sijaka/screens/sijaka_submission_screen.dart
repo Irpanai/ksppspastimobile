@@ -1547,7 +1547,7 @@ class _SijakaSubmissionScreenState extends State<SijakaSubmissionScreen> {
           children: [
             _buildReviewRow('Program Sijaka', product?.namaProduk ?? '-', isBold: true),
             _buildReviewRow('Tenor Simpanan', '$tenor Bulan'),
-            _buildReviewRow('Nisbah Bagi Hasil', '$persenBulanan% / bulan', valueColor: const Color(0xFF166534), isBold: true),
+            // _buildReviewRow('Nisbah Bagi Hasil', '$persenBulanan% / bulan', valueColor: const Color(0xFF166534), isBold: true),
             _buildReviewRow(
               'Estimasi Jatuh Tempo',
               AppDateFormatter.formatIndoFull(DateFormat('yyyy-MM-dd').format(jatuhTempoDate)),
@@ -1558,20 +1558,21 @@ class _SijakaSubmissionScreenState extends State<SijakaSubmissionScreen> {
 
         // 2. Review Nominal & Bagi Hasil
         _buildReviewCard(
-          title: 'Nominal & Proyeksi Bagi Hasil',
+          title: 'Nominal Penempatan',
+          // title: 'Nominal & Proyeksi Bagi Hasil',
           icon: Icons.payments_rounded,
           onEdit: () => _goToStep(0),
           children: [
             _buildReviewRow('Nominal Penempatan', AppCurrency.format(_rawNominal), isBold: true),
-            _buildReviewRow('Estimasi Nisbah / Bulan', AppCurrency.format(estimasiBulanan), valueColor: const Color(0xFF166534)),
-            _buildReviewRow('Estimasi Total Bagi Hasil', AppCurrency.format(totalBagiHasil), valueColor: const Color(0xFF166534), isBold: true),
-            const Divider(height: 16, thickness: 0.8),
-            _buildReviewRow(
-              'Total Dana di Akhir Tenor',
-              AppCurrency.format(totalAkhirTenor),
-              isBold: true,
-              valueColor: const Color(0xFF1E293B),
-            ),
+            // _buildReviewRow('Estimasi Nisbah / Bulan', AppCurrency.format(estimasiBulanan), valueColor: const Color(0xFF166534)),
+            // _buildReviewRow('Estimasi Total Bagi Hasil', AppCurrency.format(totalBagiHasil), valueColor: const Color(0xFF166534), isBold: true),
+            // const Divider(height: 16, thickness: 0.8),
+            // _buildReviewRow(
+            //   'Total Dana di Akhir Tenor',
+            //   AppCurrency.format(totalAkhirTenor),
+            //   isBold: true,
+            //   valueColor: const Color(0xFF1E293B),
+            // ),
           ],
         ),
         const SizedBox(height: 14),
