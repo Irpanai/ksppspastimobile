@@ -16,9 +16,9 @@ class ApiConstants {
 
 
   // App Release Version (Single Source of Truth)
-  static const String appVersion = '1.0.17';
-  static const String appBuildNumber = '18';
-  static const String appVersionFormatted = 'Versi 1.0.17 (Build 18)';
+  static const String appVersion = '1.0.18';
+  static const String appBuildNumber = '19';
+  static const String appVersionFormatted = 'Versi 1.0.18 (Build 19)';
 
   // Active Base URL
   static String get baseUrl {
