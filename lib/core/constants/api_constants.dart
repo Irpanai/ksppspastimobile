@@ -11,7 +11,9 @@ class ApiConstants {
   // static const String defaultLocalhostUrl = 'https://demo.ksppspasti.com/api';
   // static const String androidEmulatorUrl = 'http://127.0.0.1:8000/api';
   // static const String androidEmulatorUrl = 'http://10.0.2.2:8000/api';
-  static const String androidEmulatorUrl = 'https://demo.ksppspasti.com/api';
+  // static const String androidEmulatorUrl = 'https://demo.ksppspasti.com/api';
+  static const String androidEmulatorUrl = 'https://ksppspasti.com/api';
+
 
   // App Release Version (Single Source of Truth)
   static const String appVersion = '1.0.16';
