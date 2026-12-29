@@ -16,9 +16,9 @@ class ApiConstants {
 
 
   // App Release Version (Single Source of Truth)
-  static const String appVersion = '1.0.16';
-  static const String appBuildNumber = '17';
-  static const String appVersionFormatted = 'Versi 1.0.16 (Build 17)';
+  static const String appVersion = '1.0.17';
+  static const String appBuildNumber = '18';
+  static const String appVersionFormatted = 'Versi 1.0.17 (Build 18)';
 
   // Active Base URL
   static String get baseUrl {
@@ -26,9 +26,7 @@ class ApiConstants {
       return defaultLocalhostUrl;
     }
     if (defaultTargetPlatform == TargetPlatform.android) {
-      // If running in an emulator vs actual localhost
-      // Default to localhost:8000 for standard setup
-      return defaultLocalhostUrl;
+      return androidEmulatorUrl;
     }
     return defaultLocalhostUrl;
   }
